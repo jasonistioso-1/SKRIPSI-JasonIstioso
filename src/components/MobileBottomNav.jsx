@@ -327,44 +327,15 @@ export default function MobileBottomNav({
                           <FileBarChart2 size={18} />
                         </div>
                         <div className="sheet-card-text">
-                          <span className="sheet-card-title">Surat Hasil Pemeriksaan</span>
+                          <span className="sheet-card-title">Analisis Hasil Pemeriksaan</span>
                           <span className="sheet-card-desc">
-                            {isSessionPaused
-                              ? 'Sesi dijeda — buka surat hasil & simpan PDF'
-                              : 'Tekan Pause terlebih dahulu untuk membuka hasil'}
+                            Buka surat hasil pemeriksaan kedipan mata &amp; simpan PDF
                           </span>
                         </div>
                       </div>
-                      <div className={`sheet-action-pill ${isSessionPaused ? 'emerald' : 'amber'}`}>
-                        <span>{isSessionPaused ? 'Buka' : 'Terkunci'}</span>
+                      <div className="sheet-action-pill emerald">
+                        <span>Buka</span>
                         <ChevronRight size={13} />
-                      </div>
-                    </button>
-
-                    {/* Pause / Resume Session */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onTogglePause?.();
-                        closeSheet();
-                      }}
-                      className={`sheet-action-card ${isSessionPaused ? 'active' : ''}`}
-                    >
-                      <div className="sheet-card-left">
-                        <div className="sheet-icon-pill tint-amber">
-                          {isSessionPaused ? <Play size={18} /> : <Pause size={18} />}
-                        </div>
-                        <div className="sheet-card-text">
-                          <span className="sheet-card-title">
-                            {isSessionPaused ? 'Lanjutkan Sesi Deteksi' : 'Jeda Sesi (Pause)'}
-                          </span>
-                          <span className="sheet-card-desc">
-                            {isSessionPaused ? 'Aktifkan kembali timer 1 menit & kamera' : 'Hentikan sementara timer 1 menit & alert'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="sheet-action-pill amber">
-                        <span>{isSessionPaused ? 'Lanjut' : 'Pause'}</span>
                       </div>
                     </button>
 

@@ -37,12 +37,7 @@ export default function WelcomeOpening({ username, isEngineReady = true, onFinis
     };
   }, [onFinish]);
 
-  const isComplete = progress >= 100;
-  const statusLabel = isComplete
-    ? 'Siap'
-    : isEngineReady
-      ? 'Menyiapkan kamera...'
-      : 'Memuat deteksi wajah...';
+  const isComplete = progress >= 100 && isEngineReady;
 
   return (
     <div
@@ -52,20 +47,20 @@ export default function WelcomeOpening({ username, isEngineReady = true, onFinis
       aria-label="Memuat Eye Blink Detection System"
     >
       <div className="lux-welcome-card">
-        <div className="lux-clinic-label">Jason Istioso&apos;s Clinic</div>
-
         <div className={`lux-eye-mark ${isComplete ? 'ready' : ''}`}>
-          <OcularVisionLogo size={26} color={isComplete ? '#34d399' : '#f8fafc'} />
+          <OcularVisionLogo size={26} color={isComplete ? '#34d399' : '#f97316'} />
         </div>
 
         <h1 className="lux-welcome-name">Halo, {displayName}</h1>
-        <p className="lux-welcome-desc">{statusLabel}</p>
 
-        <div className="lux-progress-rail">
+        <div className={`lux-striped-rail ${isComplete ? 'ready' : ''}`} style={{ marginTop: 18 }}>
           <div
-            className={`lux-progress-bar ${isComplete ? 'ready' : ''}`}
+            className={`lux-striped-fill ${isComplete ? 'ready' : ''}`}
             style={{ width: `${progress}%` }}
           />
+        </div>
+        <div className={`lux-loading-script ${isComplete ? 'ready' : ''}`}>
+          {isComplete ? 'Ready!' : 'Loading...'}
         </div>
 
         <button

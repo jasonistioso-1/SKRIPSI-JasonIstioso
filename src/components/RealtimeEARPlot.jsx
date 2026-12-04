@@ -71,9 +71,10 @@ export default function RealtimeEARPlot({
       return height - paddingBottom - norm * plotH;
     };
 
-    // Draw horizontal reference grid lines
+    // Draw horizontal reference grid lines (adaptive tick density so labels never crowd)
     ctx.lineWidth = 1;
-    [0.15, 0.20, 0.25, 0.30, 0.35, 0.40].forEach((level) => {
+    const ticks = plotH < 140 ? [0.15, 0.25, 0.35] : [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
+    ticks.forEach((level) => {
       const y = earToY(level);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
       ctx.setLineDash([]);
@@ -174,6 +175,21 @@ export default function RealtimeEARPlot({
       ctx.beginPath();
       ctx.arc(lastPoint.x, lastPoint.y, 3.5, 0, 2 * Math.PI);
       ctx.fill();
+    } else {
+      // Clear standby baseline indicator when waiting for camera/video stream
+      const baseY = earToY(0.28);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(paddingLeft, baseY);
+      ctx.lineTo(width - paddingRight, baseY);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+      ctx.font = '500 11px Plus Jakarta Sans, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Menunggu sinyal mata dari kamera atau video...', paddingLeft + plotW / 2, paddingTop + plotH / 2 - 4);
     }
   }, [earHistory, threshold, isBlinking, dimensions]);
 

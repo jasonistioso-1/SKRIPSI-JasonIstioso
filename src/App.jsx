@@ -9,7 +9,7 @@ import WelcomeOpening from './components/WelcomeOpening';
 import MobileBottomNav from './components/MobileBottomNav';
 import { BlinkTracker } from './lib/earMath';
 import { audioFeedback } from './lib/audioFeedback';
-import { BLINK_STANDARD, evaluateMinuteBlinkRate } from './lib/clinicalAnalysis';
+import { BLINK_STANDARD, evaluateMinuteBlinkRate, generateHospitalClinicalReport } from './lib/clinicalAnalysis';
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,6 +22,7 @@ import {
   Pause,
   Play,
   FileBarChart2,
+  Download,
 } from 'lucide-react';
 
 function formatClockRange(minuteNumber) {
@@ -71,11 +72,9 @@ export default function App() {
     eventsCount: 0,
   });
 
-  // Session Pause & 1-Minute Evaluation State
-  const [isSessionPaused, setIsSessionPaused] = useState(false);
+  // 1-Minute Evaluation State
   const [minuteLogs, setMinuteLogs] = useState([]);
   const [minuteAlert, setMinuteAlert] = useState(null);
-  const [pauseGateToast, setPauseGateToast] = useState(null);
   const [currentCycleSeconds, setCurrentCycleSeconds] = useState(0);
   const [currentCycleBlinks, setCurrentCycleBlinks] = useState(0);
 
@@ -144,7 +143,6 @@ export default function App() {
       setInitialMode(mode);
       setInputMode(mode);
     }
-    setIsSessionPaused(false);
     lastTickRef.current = Date.now();
     setCurrentView('studio');
   };
@@ -153,7 +151,6 @@ export default function App() {
     resetSessionData();
     if (videoPath) setSelectedVideo(videoPath);
     setInitialMode('sample');
-    setIsSessionPaused(false);
     lastTickRef.current = Date.now();
     setCurrentView('simple');
   };
@@ -192,26 +189,9 @@ export default function App() {
     setIsUsernameModalOpen(true);
   };
 
-  // Toggle Pause / Resume cleanly & sync latest live stats
-  const handleTogglePause = () => {
-    setIsSessionPaused((prev) => {
-      const next = !prev;
-      lastTickRef.current = Date.now();
-      setStats(tracker.getStatistics());
-      if (next) {
-        setPauseGateToast(null);
-      }
-      return next;
-    });
-  };
-
-  // Enforce: Hasil page can only be opened when Pause is pressed
+  // Sync latest live stats & navigate directly (no Pause gate)
   const handleNavigateView = (nextView) => {
-    if (nextView === 'results' && !isSessionPaused) {
-      setPauseGateToast('Tekan Pause dulu untuk membuka hasil.');
-      setTimeout(() => setPauseGateToast(null), 3000);
-      return;
-    }
+    setStats(tracker.getStatistics());
     setCurrentView(nextView);
   };
 
@@ -291,7 +271,7 @@ export default function App() {
   // 1-Minute Active Session Timer & Automatic Insufficient-Blink Alert Engine
   useEffect(() => {
     const isTrackingView = currentView === 'studio' || currentView === 'simple';
-    if (!isTrackingView || isSessionPaused || isCalibrating) {
+    if (!isTrackingView || isCalibrating) {
       lastTickRef.current = Date.now();
       return;
     }
@@ -377,7 +357,7 @@ export default function App() {
     }, 250);
 
     return () => clearInterval(timer);
-  }, [currentView, isSessionPaused, isCalibrating, tracker]);
+  }, [currentView, isCalibrating, tracker]);
 
   // Frame processed handler
   const handleFrameProcessed = (data) => {
@@ -437,6 +417,18 @@ export default function App() {
   const currentMinuteNumber = minuteLogs.length + 1;
   const liveCyclePct = Math.min(100, Math.round((currentCycleSeconds / 60) * 100));
   const targetRatioPct = Math.min(100, Math.round((currentCycleBlinks / BLINK_STANDARD.MIN_NORMAL) * 100));
+  const liveReport = useMemo(
+    () =>
+      generateHospitalClinicalReport({
+        username,
+        stats,
+        minuteLogs,
+        blinkEvents: tracker.blinkEvents,
+        threshold,
+        baselineOpenEar: tracker.baselineOpenEar,
+      }),
+    [username, stats, minuteLogs, threshold, tracker]
+  );
 
   return (
     <div
@@ -461,8 +453,6 @@ export default function App() {
           onViewChange={handleNavigateView}
           username={username}
           onEditUsername={handleOpenEditUsername}
-          isSessionPaused={isSessionPaused}
-          onTogglePause={handleTogglePause}
           completedMinutesCount={minuteLogs.length}
           hasMinuteAlert={Boolean(minuteAlert)}
           showLandmarks={showLandmarks}
@@ -495,8 +485,6 @@ export default function App() {
           currentCycleBlinks={currentCycleBlinks}
           threshold={threshold}
           baselineOpenEar={tracker.baselineOpenEar}
-          isSessionPaused={isSessionPaused}
-          onPauseAndUnlock={() => setIsSessionPaused(true)}
           onBackToStudio={() => setCurrentView('studio')}
           onReset={handleReset}
           onExportCSV={handleExportCSV}
@@ -582,8 +570,6 @@ export default function App() {
                 initialVideo={selectedVideo}
                 initialMode="sample"
                 isSimpleView={true}
-                propIsPaused={isSessionPaused}
-                onTogglePause={handleTogglePause}
               />
 
               <RealtimeEARPlot
@@ -597,7 +583,6 @@ export default function App() {
                 currentCycleSeconds={currentCycleSeconds}
                 currentCycleBlinks={currentCycleBlinks}
                 currentMinuteNumber={currentMinuteNumber}
-                isSessionPaused={isSessionPaused}
               />
             </div>
             <div className="mobile-scroll-spacer" />
@@ -605,25 +590,6 @@ export default function App() {
         </div>
       ) : (
         <main className="main-content">
-          {/* Pause Gate Prompt Toast */}
-          {pauseGateToast && (
-            <div className="pause-gate-toast">
-              <span>{pauseGateToast}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSessionPaused(true);
-                  setStats(tracker.getStatistics());
-                  setPauseGateToast(null);
-                  setCurrentView('results');
-                }}
-                className="pause-gate-action"
-              >
-                Pause &amp; Buka Hasil
-              </button>
-            </div>
-          )}
-
           {/* Calibration Toast Banner */}
           {calibrationToast && (
             <div className="studio-toast-banner">
@@ -650,15 +616,12 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (!isSessionPaused) {
-                      setIsSessionPaused(true);
-                      setStats(tracker.getStatistics());
-                    }
+                    setStats(tracker.getStatistics());
                     setCurrentView('results');
                   }}
                   className="minute-alert-cta"
                 >
-                  <span>Pause &amp; Lihat Hasil</span>
+                  <span>Lihat Analisis Hasil</span>
                   <ArrowRight size={13} />
                 </button>
                 <button
@@ -698,8 +661,6 @@ export default function App() {
               onToggleLandmarks={() => setShowLandmarks((p) => !p)}
               propShowHaarRoi={showHaarRoi}
               onToggleHaarRoi={() => setShowHaarRoi((p) => !p)}
-              propIsPaused={isSessionPaused}
-              onTogglePause={handleTogglePause}
               onOpenResults={() => handleNavigateView('results')}
               onRegisterTogglePip={(fn) => {
                 togglePipRef.current = fn;
@@ -709,19 +670,95 @@ export default function App() {
               }}
             />
 
-            <RealtimeEARPlot
-              earHistory={earHistory}
-              threshold={threshold}
-              currentEar={currentEar}
-              isBlinking={isBlinking}
-              totalBlinks={stats.totalBlinks}
-              bpm={stats.bpm}
-              elapsedSeconds={stats.elapsedSeconds}
-              currentCycleSeconds={currentCycleSeconds}
-              currentCycleBlinks={currentCycleBlinks}
-              currentMinuteNumber={currentMinuteNumber}
-              isSessionPaused={isSessionPaused}
-            />
+            <div className="studio-right-col">
+              <RealtimeEARPlot
+                earHistory={earHistory}
+                threshold={threshold}
+                currentEar={currentEar}
+                isBlinking={isBlinking}
+                totalBlinks={stats.totalBlinks}
+                bpm={stats.bpm}
+                elapsedSeconds={stats.elapsedSeconds}
+                currentCycleSeconds={currentCycleSeconds}
+                currentCycleBlinks={currentCycleBlinks}
+                currentMinuteNumber={currentMinuteNumber}
+              />
+
+              {/* Clean Clinical Analisis Hasil Panel (No duplicated gauges or AI slop) */}
+              {(() => {
+                const hasCompletedMinute = minuteLogs.length > 0;
+                const latestLog = hasCompletedMinute ? minuteLogs[minuteLogs.length - 1] : null;
+                const panelTone = hasCompletedMinute ? liveReport.severity : 'neutral';
+                const panelBadge = hasCompletedMinute
+                  ? liveReport.diagnosisBadge
+                  : stats.totalBlinks > 0
+                    ? 'Mengukur Siklus #1'
+                    : 'Menunggu Siklus #1';
+
+                return (
+                  <div className="glass-card clinical-panel">
+                    <div className="clinical-panel-head">
+                      <div className="feed-title-group">
+                        <FileBarChart2 size={15} />
+                        <span className="feed-title">Analisis Hasil</span>
+                      </div>
+                      <span className={`clinical-status-pill ${panelTone}`}>
+                        {panelBadge}
+                      </span>
+                    </div>
+
+                    <div className="clinical-metrics-row">
+                      <div className="clinical-metric-cell">
+                        <span className="cm-label">Rerata Tervalidasi</span>
+                        <strong className="cm-value">
+                          {liveReport.validatedAvgBpm} <small>/ mnt</small>
+                        </strong>
+                        <span className="cm-sub">Acuan normal 15–20</span>
+                      </div>
+
+                      <div className="clinical-metric-cell">
+                        <span className="cm-label">Kepatuhan Siklus</span>
+                        <strong className="cm-value">
+                          {hasCompletedMinute ? `${liveReport.complianceRate}%` : '—'}
+                        </strong>
+                        <span className="cm-sub">{minuteLogs.length} menit selesai</span>
+                      </div>
+
+                      <div className="clinical-metric-cell">
+                        <span className="cm-label">Evaluasi Terakhir</span>
+                        <strong className="cm-value">
+                          {latestLog ? `${latestLog.blinksInMinute} kedipan` : `${currentCycleSeconds}s / 60s`}
+                        </strong>
+                        <span className="cm-sub">
+                          {latestLog ? `Menit #${latestLog.minuteNumber} • ${latestLog.status}` : 'Siklus ke-1 berjalan'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="clinical-panel-foot">
+                      <button
+                        type="button"
+                        onClick={handleExportCSV}
+                        className="clinical-btn-ghost"
+                      >
+                        <Download size={14} />
+                        <span>Export CSV</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateView('results')}
+                        className="clinical-btn-primary"
+                        id="btn-analisis-hasil"
+                      >
+                        <FileBarChart2 size={14} />
+                        <span>Lihat Surat Hasil &amp; PDF</span>
+                        <ArrowRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
           </div>
           <div className="mobile-scroll-spacer" />
         </main>
@@ -731,8 +768,6 @@ export default function App() {
       {currentView === 'studio' && (
         <MobileBottomNav
           onViewChange={handleNavigateView}
-          isSessionPaused={isSessionPaused}
-          onTogglePause={handleTogglePause}
           isCalibrating={isCalibrating}
           calibrateCountdown={calibrateCountdown}
           onStartCalibration={startCalibration}

@@ -771,6 +771,7 @@ export function BusinessCard({
   intensity = 0.25,
   idleGlow = HOLO_REST,
   defaultFlipped = false,
+  passive = false,
   className,
   greeting,
   title,
@@ -790,6 +791,7 @@ export function BusinessCard({
   intensity?: number;
   idleGlow?: number;
   defaultFlipped?: boolean;
+  passive?: boolean;
   className?: string;
   greeting?: string;
   title?: string;
@@ -826,6 +828,7 @@ export function BusinessCard({
   const backOpacity = useTransform(flip, (a): number => (a < 90 ? 0 : 1));
 
   const toggle = () => {
+    if (passive) return;
     const next = flip.get() < 90 ? 180 : 0;
     if (reduceMotion) flip.jump(next);
     else flip.set(next);
@@ -833,6 +836,7 @@ export function BusinessCard({
   };
 
   const track = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (passive) return;
     const r = e.currentTarget.getBoundingClientRect();
     px.set(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)));
     py.set(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
@@ -841,6 +845,7 @@ export function BusinessCard({
   };
 
   const reset = () => {
+    if (passive) return;
     px.set(0.5);
     py.set(0.5);
     holo.set(idleGlow);
@@ -848,6 +853,7 @@ export function BusinessCard({
   };
 
   const ownerLabel = name || title || "Jason Istioso";
+  const isStatic = passive || reduceMotion;
 
   return (
     <>
@@ -859,41 +865,49 @@ export function BusinessCard({
             width: CARD_W,
             maxWidth: "100%",
             "--mm": `calc(${CARD_W} / 91)`,
-            perspective: 1200,
+            perspective: isStatic ? "none" : 1200,
           } as CSSProperties
         }
-        onPointerDown={track}
-        onPointerMove={track}
-        onPointerLeave={reset}
-        onPointerCancel={reset}
+        onPointerDown={passive ? undefined : track}
+        onPointerMove={passive ? undefined : track}
+        onPointerLeave={passive ? undefined : reset}
+        onPointerCancel={passive ? undefined : reset}
       >
         <motion.button
           type="button"
+          tabIndex={passive ? -1 : 0}
           aria-label={
-            flipped
+            passive
+              ? `Kartu Identitas Pemeriksaan ${ownerLabel}`
+              : flipped
               ? `Kartu Nama Holografik ${ownerLabel}: klik untuk kembali ke tampak depan.`
               : `Kartu Nama Holografik ${ownerLabel}: klik atau tap untuk melihat detail.`
           }
           className="bc-btn"
-          onClick={toggle}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              toggle();
-            }
-          }}
+          onClick={passive ? undefined : toggle}
+          onKeyDown={
+            passive
+              ? undefined
+              : (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggle();
+                  }
+                }
+          }
           style={
             {
-              rotateX: reduceMotion ? 0 : rotateX,
-              rotateY: reduceMotion ? 0 : rotateY,
-              scale: reduceMotion ? 1 : scale,
-              transformStyle: "preserve-3d",
+              cursor: passive ? "default" : "pointer",
+              rotateX: isStatic ? 0 : rotateX,
+              rotateY: isStatic ? 0 : rotateY,
+              scale: isStatic ? 1 : scale,
+              transformStyle: isStatic ? "flat" : "preserve-3d",
               "--px": sx,
               "--py": sy,
               "--mx": mx,
               "--my": my,
-              "--holo": holo,
-              "--fx": Math.sqrt(Math.min(1, Math.max(0, intensity))),
+              "--holo": passive ? 0 : holo,
+              "--fx": passive ? 0 : Math.sqrt(Math.min(1, Math.max(0, intensity))),
             } as never
           }
         >

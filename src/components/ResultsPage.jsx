@@ -49,34 +49,6 @@ export default function ResultsPage({
     [username, stats, minuteLogs, blinkEvents, threshold, baselineOpenEar]
   );
 
-  // Guard: Hasil hanya bisa dilihat saat sesi dalam kondisi Pause
-  if (!isSessionPaused) {
-    return (
-      <div className="doc-page">
-        <div className="doc-lock-card">
-          <div className="doc-lock-icon">
-            <Lock size={24} />
-          </div>
-          <h2>Sesi Masih Berjalan</h2>
-          <p>
-            Tekan tombol <strong>Pause</strong> terlebih dahulu agar surat hasil pemeriksaan dapat
-            dibuka dengan data terbaru.
-          </p>
-          <div className="doc-lock-actions">
-            <button type="button" onClick={onBackToStudio} className="res-btn secondary">
-              <ArrowLeft size={15} />
-              <span>Kembali ke Studio</span>
-            </button>
-            <button type="button" onClick={onPauseAndUnlock} className="res-btn primary">
-              <Pause size={15} />
-              <span>Pause &amp; Buka Hasil</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const hasCustomName = Boolean(username && username.trim().length > 0);
   const displayName = report.displayName;
   const activeSeconds = stats.elapsedSeconds || 0;
@@ -227,8 +199,9 @@ export default function ResultsPage({
               {/* Holographic Namecard (Same as Home, clean balanced strip) */}
               <div className="paper-namecard-wrap">
                 <BusinessCard
+                  passive={true}
                   effect="shards"
-                  intensity={0.35}
+                  intensity={0}
                   greeting={`Halo, ${displayName}`}
                   title={displayName}
                   subtitle="hasil pemeriksaan"
@@ -240,8 +213,8 @@ export default function ResultsPage({
                   tagline="Eye Blink Detection System"
                   taglineJp={`Rata-rata ${report.validatedAvgBpm} BPM • EAR ${report.avgEar.toFixed(3)}`}
                   email={`No. ${docCode}`}
-                  qrCaption="Klik kartu untuk balik"
-                  qrCaptionJp={`${displayName} • ${dateOnly}`}
+                  qrCaption={displayName}
+                  qrCaptionJp={dateOnly}
                 />
               </div>
             </div>

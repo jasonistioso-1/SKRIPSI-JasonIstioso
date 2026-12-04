@@ -99,20 +99,12 @@ export default function Navbar({
         <button
           type="button"
           onClick={() => onViewChange?.('results')}
-          className={`view-tab-btn ${currentView === 'results' ? 'active' : ''} ${
-            !isSessionPaused && currentView === 'studio' ? 'locked' : 'unlocked'
-          } ${hasMinuteAlert ? 'has-alert' : ''}`}
-          title={
-            !isSessionPaused && currentView === 'studio'
-              ? 'Tekan Pause terlebih dahulu untuk melihat hasil'
-              : 'Buka Surat Hasil Pemeriksaan'
-          }
+          className={`view-tab-btn ${currentView === 'results' ? 'active' : ''} unlocked ${
+            hasMinuteAlert ? 'has-alert' : ''
+          }`}
+          title="Buka Analisis Hasil Pemeriksaan"
         >
-          {!isSessionPaused && currentView === 'studio' ? (
-            <Lock size={12} />
-          ) : (
-            <FileBarChart2 size={13} />
-          )}
+          <FileBarChart2 size={13} />
           <span>Hasil</span>
           {(completedMinutesCount > 0 || hasMinuteAlert) && (
             <span className={`nav-tab-badge ${hasMinuteAlert ? 'alert' : ''}`}>
@@ -147,28 +139,17 @@ export default function Navbar({
       {/* Minimal Right Controls */}
       <div className="nav-actions">
         {currentView === 'studio' && (
-          <>
-            <button
-              type="button"
-              onClick={onTogglePause}
-              className={`nav-session-btn ${isSessionPaused ? 'paused' : 'running'}`}
-            >
-              {isSessionPaused ? <Play size={13} /> : <Pause size={13} />}
-              <span>{isSessionPaused ? 'Lanjut' : 'Pause'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onStartCalibration}
-              disabled={isCalibrating || isSessionPaused}
-              className={`nav-btn-accent ${isCalibrating ? 'calibrating' : ''}`}
-            >
-              <Crosshair size={13} />
-              <span>
-                {isCalibrating ? `${calibrateCountdown}s...` : 'Kalibrasi'}
-              </span>
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={onStartCalibration}
+            disabled={isCalibrating}
+            className={`nav-btn-accent ${isCalibrating ? 'calibrating' : ''}`}
+          >
+            <Crosshair size={13} />
+            <span>
+              {isCalibrating ? `${calibrateCountdown}s...` : 'Kalibrasi'}
+            </span>
+          </button>
         )}
 
         {/* Single Settings Menu for Everything Else */}

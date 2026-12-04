@@ -80,6 +80,44 @@ export default function VideoCanvasFeed({
   const mirrorCamera = propMirrorCamera !== undefined ? propMirrorCamera : localMirrorCamera;
   const setMirrorCamera = onToggleMirror || setLocalMirrorCamera;
 
+  // Refs for instant overlay toggling without restarting renderLoop or FaceMesh
+  const showLandmarksRef = useRef(showLandmarks);
+  const showHaarRoiRef = useRef(showHaarRoi);
+  const thresholdRef = useRef(threshold);
+  const mirrorCameraRef = useRef(mirrorCamera);
+
+  useEffect(() => {
+    showLandmarksRef.current = showLandmarks;
+  }, [showLandmarks]);
+
+  useEffect(() => {
+    showHaarRoiRef.current = showHaarRoi;
+  }, [showHaarRoi]);
+
+  useEffect(() => {
+    thresholdRef.current = threshold;
+  }, [threshold]);
+
+  useEffect(() => {
+    mirrorCameraRef.current = mirrorCamera;
+  }, [mirrorCamera]);
+
+  const handleToggleLandmarksClick = () => {
+    if (onToggleLandmarks) {
+      onToggleLandmarks();
+    } else {
+      setLocalShowLandmarks((prev) => !prev);
+    }
+  };
+
+  const handleToggleHaarClick = () => {
+    if (onToggleHaarRoi) {
+      onToggleHaarRoi();
+    } else {
+      setLocalShowHaarRoi((prev) => !prev);
+    }
+  };
+
   const [errorMessage, setErrorMessage] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPipActive, setIsPipActive] = useState(false);
@@ -382,7 +420,7 @@ export default function VideoCanvasFeed({
             landmarks,
             rois,
             avgEar,
-            isBlink: avgEar < threshold,
+            isBlink: avgEar < thresholdRef.current,
           };
         } else {
           latestDataRef.current = null;
@@ -412,7 +450,7 @@ export default function VideoCanvasFeed({
 
         const w = canvas.width;
         const h = canvas.height;
-        const isMirrored = inputMode === 'webcam' && mirrorCamera;
+        const isMirrored = inputMode === 'webcam' && mirrorCameraRef.current;
 
         // Draw current video frame to canvas
         ctx.save();
@@ -423,18 +461,18 @@ export default function VideoCanvasFeed({
         ctx.drawImage(video, 0, 0, w, h);
         ctx.restore();
 
-        // Draw HUD Overlays if face detected
+        // Draw HUD Overlays if face detected (detection continues running even if both overlays are hidden)
         const data = latestDataRef.current;
         if (data && data.landmarks) {
           const { landmarks, rois, isBlink } = data;
 
           // Haar Cascade Face & Eye ROI Bounding Boxes (Dashed lines + labels)
-          if (showHaarRoi && rois) {
+          if (showHaarRoiRef.current && rois) {
             haarRoiTracker.drawHaarBoxes(ctx, rois, isMirrored, w, isBlink);
           }
 
           // MediaPipe Eye Landmarks & EAR Chords
-          if (showLandmarks) {
+          if (showLandmarksRef.current) {
             const contourStroke = isBlink ? 'rgba(244, 63, 94, 0.9)' : 'rgba(56, 189, 248, 0.85)';
             const nodeFill = isBlink ? '#fb7185' : '#38bdf8';
 
@@ -526,7 +564,7 @@ export default function VideoCanvasFeed({
         bgWorkerRef.current = null;
       }
     };
-  }, [faceMesh, isReady, tracker, threshold, showLandmarks, showHaarRoi, mirrorCamera, inputMode, propIsPaused, onFrameProcessed, onBlinkTrigger]);
+  }, [faceMesh, isReady, tracker, inputMode, propIsPaused, onFrameProcessed, onBlinkTrigger]);
 
   // Sync video playback state with propIsPaused when using sample/upload video
   useEffect(() => {
@@ -602,6 +640,38 @@ export default function VideoCanvasFeed({
         )}
       </div>
 
+      {/* Overlay Visibility Toolbar (Visible on Desktop & Mobile — detection stays active even when hidden) */}
+      <div className="feed-overlay-toolbar">
+        <div className="feed-overlay-btn-group">
+          <button
+            type="button"
+            onClick={handleToggleLandmarksClick}
+            className={`overlay-toggle-btn ${showLandmarks ? 'active-eye' : ''}`}
+            title="Tampilkan / Sembunyikan garis landmark mata (deteksi tetap berjalan)"
+            id="btn-toggle-eye-landmarks"
+          >
+            <Eye size={13} />
+            <span>Tanda Mata: {showLandmarks ? 'ON' : 'OFF'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleHaarClick}
+            className={`overlay-toggle-btn ${showHaarRoi ? 'active-haar' : ''}`}
+            title="Tampilkan / Sembunyikan kotak Haar Cascade ROI (deteksi tetap berjalan)"
+            id="btn-toggle-haar-roi"
+          >
+            <Scan size={13} />
+            <span>Haar Cascade: {showHaarRoi ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
+
+        <span className="overlay-detect-pill" title="Deteksi wajah & kedipan tetap berjalan aktif di latar belakang">
+          <span className={`live-dot ${isReady ? 'ready' : ''}`} />
+          <span>Deteksi Aktif</span>
+        </span>
+      </div>
+
       {/* Video & Canvas Frame Area */}
       <div className="video-stage">
         <video
@@ -656,46 +726,29 @@ export default function VideoCanvasFeed({
         )}
 
         {errorMessage && (
-          <div style={{
-            position: 'absolute',
-            padding: '12px 18px',
-            background: 'rgba(24, 24, 27, 0.95)',
-            border: '1px solid var(--border-hairline)',
-            borderRadius: 'var(--radius-sm)',
-            color: '#f43f5e',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '0.8rem',
-            zIndex: 20,
-            maxWidth: '85%',
-          }}>
-            <AlertCircle size={16} />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {/* Floating Paused Overlay Badge */}
-        {propIsPaused && (
-          <div className="video-paused-overlay">
-            <Pause size={16} />
-            <div>
-              <strong>Sesi dijeda</strong>
-              <span>Timer 1 menit berhenti sementara</span>
+          <div className="video-error-box">
+            <div className="video-error-msg">
+              <AlertCircle size={16} />
+              <span>{errorMessage}</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {onOpenResults && (
-                <button type="button" onClick={onOpenResults} className="btn-secondary" style={{ padding: '5px 11px' }}>
-                  <span>Lihat Hasil</span>
+            {!isSimpleView && inputMode === 'webcam' && (
+              <div className="video-error-actions">
+                <button
+                  type="button"
+                  onClick={() => startCamera()}
+                  className="clinical-btn-ghost"
+                >
+                  Coba Kamera Lagi
                 </button>
-              )}
-              {onTogglePause && (
-                <button type="button" onClick={onTogglePause} className="btn-primary" style={{ padding: '5px 12px' }}>
-                  <Play size={13} />
-                  <span>Lanjutkan</span>
+                <button
+                  type="button"
+                  onClick={() => setInputMode('sample')}
+                  className="clinical-btn-primary"
+                >
+                  Gunakan Video Sampel
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
 
