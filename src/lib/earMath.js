@@ -6,6 +6,11 @@
  * - MediaPipe Face Mesh landmark indices
  */
 
+import {
+  FRAME_COUNTING_DEFAULTS,
+  validateBlinkFrameCounting,
+} from '../engine/blinkCounter';
+
 // 16 Landmarks per eye for visual contour drawing
 export const RIGHT_EYE_LANDMARKS = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
 export const LEFT_EYE_LANDMARKS = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
@@ -55,8 +60,8 @@ export class BlinkTracker {
   constructor(options = {}) {
     // Default threshold for users with glasses / Asian eye contour is ~0.21 - 0.24
     this.earThreshold = options.earThreshold ?? 0.225;
-    this.consecFrames = options.consecFrames ?? 2;
-    this.maxClosedFrames = 25; // More than 25 frames (~0.8s) is considered prolonged closure/sleep, not blink
+    this.consecFrames = options.consecFrames ?? FRAME_COUNTING_DEFAULTS.minClosedFrames;
+    this.maxClosedFrames = options.maxClosedFrames ?? FRAME_COUNTING_DEFAULTS.maxClosedFrames; // >15 frames (~500ms at 30 FPS) = looking down/typing, not blink
     
     this.blinkCounter = 0;
     this.frameCounter = 0;
@@ -172,12 +177,17 @@ export class BlinkTracker {
       this.frameCounter += 1;
       this.isBlinking = true;
     } else {
-      // Check if threshold was met for valid blink duration and cooldown has passed
-      if (
-        this.frameCounter >= this.consecFrames &&
-        this.frameCounter <= this.maxClosedFrames &&
-        now - this.lastBlinkTime > this.refractoryPeriodMs
-      ) {
+      // Check Modifikasi Frame Counting temporal rules (min/max closed frames + refractory cooldown)
+      const { isValidBlink } = validateBlinkFrameCounting({
+        closedFrames: this.frameCounter,
+        minClosedFrames: this.consecFrames,
+        maxClosedFrames: this.maxClosedFrames,
+        now,
+        lastBlinkTime: this.lastBlinkTime,
+        refractoryPeriodMs: this.refractoryPeriodMs,
+      });
+
+      if (isValidBlink) {
         this.blinkCounter += 1;
         blinkDetected = true;
         this.lastBlinkTime = now;

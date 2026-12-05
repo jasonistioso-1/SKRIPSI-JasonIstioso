@@ -8,6 +8,8 @@ import {
   calculateEAR,
 } from '../lib/earMath';
 import { haarRoiTracker } from '../lib/haarCascadeRoi';
+import { haarFaceDetector } from '../engine/haarDetector';
+import { ScreenDistanceMonitor } from '../engine/blinkCounter';
 
 export default function VideoCanvasFeed({
   faceMesh,
@@ -90,6 +92,14 @@ export default function VideoCanvasFeed({
   const showHaarRoiRef = useRef(showHaarRoi);
   const thresholdRef = useRef(threshold);
   const mirrorCameraRef = useRef(mirrorCamera);
+  const distanceMonitorRef = useRef(new ScreenDistanceMonitor());
+  const lastHaarXmlRunRef = useRef(0);
+  const haarXmlBoxRef = useRef(null);
+  const [isTooClose, setIsTooClose] = useState(false);
+
+  useEffect(() => {
+    haarFaceDetector.init();
+  }, []);
 
   useEffect(() => {
     showLandmarksRef.current = showLandmarks;
@@ -471,8 +481,18 @@ export default function VideoCanvasFeed({
         ctx.drawImage(video, 0, 0, w, h);
         ctx.restore();
 
-        // Lightweight lighting & face presence check (~every 600ms)
+        // Periodic real Viola-Jones Haar Cascade XML Face ROI + Screen Distance check (~every 450ms)
         const nowMs = Date.now();
+        if (!video.paused && !propIsPaused && nowMs - lastHaarXmlRunRef.current > 450) {
+          lastHaarXmlRunRef.current = nowMs;
+          const haarXmlRes = haarFaceDetector.detectFace(video, vw, vh);
+          haarXmlBoxRef.current = haarXmlRes;
+          const activeFaceWidth = haarXmlRes?.faceBox?.width || latestDataRef.current?.rois?.face?.width || 0;
+          const distEval = distanceMonitorRef.current.evaluate(activeFaceWidth, vw, nowMs);
+          setIsTooClose(distEval.isTooClose);
+        }
+
+        // Lightweight lighting & face presence check (~every 600ms)
         if (nowMs - lastLightCheckRef.current > 600) {
           lastLightCheckRef.current = nowMs;
           try {
@@ -510,6 +530,17 @@ export default function VideoCanvasFeed({
           // Haar Cascade Face & Eye ROI Bounding Boxes (Dashed lines + labels)
           if (showHaarRoiRef.current && rois) {
             haarRoiTracker.drawHaarBoxes(ctx, rois, isMirrored, w, isBlink);
+            // Draw real Haar Cascade XML Upper-Half Eye Search ROI when available
+            const xmlEyeRoi = haarXmlBoxRef.current?.upperEyeSearchRoi;
+            if (xmlEyeRoi) {
+              const rx = isMirrored ? w - (xmlEyeRoi.x + xmlEyeRoi.width) : xmlEyeRoi.x;
+              ctx.save();
+              ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+              ctx.lineWidth = 1;
+              ctx.setLineDash([3, 3]);
+              ctx.strokeRect(rx, xmlEyeRoi.y, xmlEyeRoi.width, xmlEyeRoi.height);
+              ctx.restore();
+            }
           }
 
           // MediaPipe Eye Landmarks & EAR Chords
@@ -707,24 +738,34 @@ export default function VideoCanvasFeed({
           </button>
         </div>
 
-        <span
-          className={`overlay-detect-pill status-${errorMessage ? 'standby' : faceStatus}`}
-          title="Status deteksi wajah dan kondisi pencahayaan secara real-time"
-        >
-          <span>
-            {errorMessage
-              ? 'Kamera Nonaktif'
-              : faceStatus === 'ready'
-                ? 'Wajah Terdeteksi'
-                : faceStatus === 'low_light'
-                  ? 'Cahaya Terlalu Gelap'
-                  : faceStatus === 'no_face'
-                    ? 'Wajah Tidak Terlihat'
-                    : isReady
-                      ? 'Menyiapkan...'
-                      : 'Memuat Model...'}
+        <div className="feed-status-pills">
+          {isTooClose && !errorMessage && faceStatus === 'ready' && (
+            <span
+              className="overlay-detect-pill status-too_close"
+              title="Lebar wajah melebihi ambang batas aman terhadap layar — mundurkan posisi duduk"
+            >
+              <span>Terlalu Dekat Layar</span>
+            </span>
+          )}
+          <span
+            className={`overlay-detect-pill status-${errorMessage ? 'standby' : faceStatus}`}
+            title="Status deteksi wajah dan kondisi pencahayaan secara real-time"
+          >
+            <span>
+              {errorMessage
+                ? 'Kamera Nonaktif'
+                : faceStatus === 'ready'
+                  ? 'Wajah Terdeteksi'
+                  : faceStatus === 'low_light'
+                    ? 'Cahaya Terlalu Gelap'
+                    : faceStatus === 'no_face'
+                      ? 'Wajah Tidak Terlihat'
+                      : isReady
+                        ? 'Menyiapkan...'
+                        : 'Memuat Model...'}
+            </span>
           </span>
-        </span>
+        </div>
       </div>
 
       {/* Video & Canvas Frame Area */}
