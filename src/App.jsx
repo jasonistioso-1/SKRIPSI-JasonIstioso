@@ -704,7 +704,7 @@ export default function App() {
                 currentMinuteNumber={currentMinuteNumber}
               />
 
-              {/* Clean Clinical Analisis Hasil Panel (No duplicated gauges or AI slop) */}
+              {/* Live Clinical Analisis Hasil Panel filling right column flush with Video Card */}
               {(() => {
                 const hasCompletedMinute = minuteLogs.length > 0;
                 const latestLog = hasCompletedMinute ? minuteLogs[minuteLogs.length - 1] : null;
@@ -714,6 +714,8 @@ export default function App() {
                   : stats.totalBlinks > 0
                     ? 'Mengukur Siklus #1'
                     : 'Menunggu Siklus #1';
+                const bpmVal = Number(liveReport.validatedAvgBpm) || 0;
+                const markerPct = Math.min(98, Math.max(2, (bpmVal / 30) * 100));
 
                 return (
                   <div className="glass-card clinical-panel">
@@ -752,6 +754,71 @@ export default function App() {
                         <span className="cm-sub">
                           {latestLog ? `Menit #${latestLog.minuteNumber} • ${latestLog.status}` : 'Siklus ke-1 berjalan'}
                         </span>
+                      </div>
+                    </div>
+
+                    <div className="clinical-live-body">
+                      {/* Spectrum Bar */}
+                      <div className="clinical-spectrum-wrap">
+                        <div className="clinical-spectrum-bar">
+                          <div
+                            className="clinical-spectrum-zone"
+                            style={{ left: '50%', width: '16.67%' }}
+                          >
+                            <span>15–20</span>
+                          </div>
+                          {(stats.elapsedSeconds > 0 || stats.totalBlinks > 0) && (
+                            <div
+                              className={`clinical-spectrum-needle ${panelTone}`}
+                              style={{ left: `${markerPct}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className="clinical-spectrum-ticks">
+                          <span>0</span>
+                          <span>10 (Kurang)</span>
+                          <span>15–20 (Normal)</span>
+                          <span>30+</span>
+                        </div>
+                      </div>
+
+                      {/* Live Minute Log Table + Recommendations */}
+                      <div className="clinical-logs-scroll">
+                        {minuteLogs.length > 0 ? (
+                          <table className="clinical-mini-table">
+                            <thead>
+                              <tr>
+                                <th>Menit</th>
+                                <th>Rentang</th>
+                                <th>Kedipan</th>
+                                <th>Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {[...minuteLogs].reverse().map((m) => (
+                                <tr key={m.minuteNumber}>
+                                  <td>#{m.minuteNumber}</td>
+                                  <td>{m.windowRange}</td>
+                                  <td><strong>{m.blinksInMinute}</strong> / mnt</td>
+                                  <td>
+                                    <span className={`clinical-mini-chip ${m.severity}`}>
+                                      {m.status}
+                                    </span>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        ) : (
+                          <div className="clinical-live-advice">
+                            <span className="clinical-advice-title">Catatan &amp; Rekomendasi</span>
+                            <ul>
+                              {liveReport.recommendations.slice(0, 2).map((rec, i) => (
+                                <li key={i}>{rec}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
                     </div>
 

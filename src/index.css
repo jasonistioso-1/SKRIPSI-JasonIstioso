@@ -5918,20 +5918,21 @@ body {
 }
 
 .studio-right-col .plot-card {
-  flex: 1 1 0%;
+  flex: 1 1 46%;
   height: auto !important;
-  min-height: 260px;
+  min-height: 220px;
 }
 
 .studio-right-col .plot-canvas-container {
-  min-height: 150px;
+  min-height: 130px;
 }
 
 /* ========================================================
    CLINICAL ANALISIS HASIL PANEL (Hairline Precision UI)
    ======================================================== */
 .clinical-panel {
-  flex: 0 0 auto;
+  flex: 1 1 54%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 0 !important;
@@ -6034,6 +6035,7 @@ body {
 }
 
 .clinical-panel-foot {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6041,6 +6043,152 @@ body {
   padding: 10px 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(255, 255, 255, 0.015);
+}
+
+.clinical-live-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.clinical-spectrum-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.clinical-spectrum-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 63, 94, 0.5) 0%,
+    rgba(245, 158, 11, 0.5) 33%,
+    rgba(16, 185, 129, 0.45) 50%,
+    rgba(16, 185, 129, 0.45) 66.7%,
+    rgba(56, 189, 248, 0.45) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.clinical-spectrum-zone {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-left: 1px dashed rgba(52, 211, 153, 0.8);
+  border-right: 1px dashed rgba(52, 211, 153, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clinical-spectrum-zone span {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #ecfdf5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.clinical-spectrum-needle {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #09090b;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.clinical-spectrum-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: #71717a;
+}
+
+.clinical-logs-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.clinical-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+  text-align: left;
+}
+
+.clinical-mini-table th {
+  position: sticky;
+  top: 0;
+  background: #13151d;
+  color: #71717a;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.clinical-mini-table td {
+  padding: 6px 10px;
+  color: #d4d4d8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-variant-numeric: tabular-nums;
+}
+
+.clinical-mini-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.clinical-mini-chip.normal { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+.clinical-mini-chip.warning,
+.clinical-mini-chip.elevated { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+.clinical-mini-chip.critical,
+.clinical-mini-chip.high { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+.clinical-live-advice {
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.clinical-advice-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #71717a;
+}
+
+.clinical-live-advice ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.74rem;
+  color: #a1a1aa;
+  line-height: 1.4;
 }
 
 .clinical-btn-ghost {
