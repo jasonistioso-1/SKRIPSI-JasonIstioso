@@ -84,8 +84,8 @@ export default function RealtimeEARPlot({
       ctx.stroke();
 
       // Axis Tick Label
-      ctx.fillStyle = '#52525b';
-      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillStyle = '#71717a';
+      ctx.font = '500 10px Inter, system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(level.toFixed(2), paddingLeft - 8, y + 3);
     });
@@ -102,7 +102,7 @@ export default function RealtimeEARPlot({
 
     // Threshold Badge with crisp backing pill so live waveform never obscures it
     const thrLabel = `THR ${threshold.toFixed(3)}`;
-    ctx.font = '600 10px JetBrains Mono, monospace';
+    ctx.font = '600 10px Inter, system-ui, sans-serif';
     const thrW = ctx.measureText(thrLabel).width + 10;
     const thrX = width - paddingRight - thrW - 2;
     const thrY = Math.max(paddingTop + 2, thresholdY - 19);
@@ -196,10 +196,10 @@ export default function RealtimeEARPlot({
       ctx.lineTo(width - paddingRight, baseY);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
-      ctx.font = '500 11px Plus Jakarta Sans, sans-serif';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.font = '500 11px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Menunggu sinyal mata dari kamera atau video...', paddingLeft + plotW / 2, paddingTop + plotH / 2 - 4);
+      ctx.fillText('Menunggu kamera / video', paddingLeft + plotW / 2, paddingTop + plotH / 2 - 4);
     }
   }, [earHistory, threshold, isBlinking, dimensions]);
 

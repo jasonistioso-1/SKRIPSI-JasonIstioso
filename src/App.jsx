@@ -731,15 +731,15 @@ export default function App() {
 
                     <div className="clinical-metrics-row">
                       <div className="clinical-metric-cell">
-                        <span className="cm-label">Rerata Tervalidasi</span>
+                        <span className="cm-label">Rata-rata</span>
                         <strong className="cm-value">
                           {liveReport.validatedAvgBpm} <small>/ mnt</small>
                         </strong>
-                        <span className="cm-sub">Acuan normal 15–20</span>
+                        <span className="cm-sub">Normal 15–20</span>
                       </div>
 
                       <div className="clinical-metric-cell">
-                        <span className="cm-label">Kepatuhan Siklus</span>
+                        <span className="cm-label">Menit Normal</span>
                         <strong className="cm-value">
                           {hasCompletedMinute ? `${liveReport.complianceRate}%` : '—'}
                         </strong>
@@ -747,12 +747,12 @@ export default function App() {
                       </div>
 
                       <div className="clinical-metric-cell">
-                        <span className="cm-label">Evaluasi Terakhir</span>
+                        <span className="cm-label">{latestLog ? 'Menit Terakhir' : 'Siklus Berjalan'}</span>
                         <strong className="cm-value">
                           {latestLog ? `${latestLog.blinksInMinute} kedipan` : `${currentCycleSeconds}s / 60s`}
                         </strong>
                         <span className="cm-sub">
-                          {latestLog ? `Menit #${latestLog.minuteNumber} • ${latestLog.status}` : 'Siklus ke-1 berjalan'}
+                          {latestLog ? `Menit #${latestLog.minuteNumber} • ${latestLog.status}` : `${currentCycleBlinks}/15 kedipan`}
                         </span>
                       </div>
                     </div>
@@ -776,26 +776,26 @@ export default function App() {
                         </div>
                         <div className="clinical-spectrum-ticks">
                           <span>0</span>
-                          <span>10 (Kurang)</span>
+                          <span>10</span>
                           <span>15–20 (Normal)</span>
                           <span>30+</span>
                         </div>
                       </div>
 
-                      {/* Live Minute Log Table + Recommendations */}
+                      {/* Live Minute Log Table */}
                       <div className="clinical-logs-scroll">
-                        {minuteLogs.length > 0 ? (
-                          <table className="clinical-mini-table">
-                            <thead>
-                              <tr>
-                                <th>Menit</th>
-                                <th>Rentang</th>
-                                <th>Kedipan</th>
-                                <th>Status</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {[...minuteLogs].reverse().map((m) => (
+                        <table className="clinical-mini-table">
+                          <thead>
+                            <tr>
+                              <th>Menit</th>
+                              <th>Waktu</th>
+                              <th>Kedipan</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {minuteLogs.length > 0 ? (
+                              [...minuteLogs].reverse().map((m) => (
                                 <tr key={m.minuteNumber}>
                                   <td>#{m.minuteNumber}</td>
                                   <td>{m.windowRange}</td>
@@ -806,19 +806,16 @@ export default function App() {
                                     </span>
                                   </td>
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        ) : (
-                          <div className="clinical-live-advice">
-                            <span className="clinical-advice-title">Catatan &amp; Rekomendasi</span>
-                            <ul>
-                              {liveReport.recommendations.slice(0, 2).map((rec, i) => (
-                                <li key={i}>{rec}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
+                              ))
+                            ) : (
+                              <tr>
+                                <td colSpan={4} style={{ color: '#71717a', textAlign: 'center', padding: '14px 10px' }}>
+                                  Belum ada menit selesai — evaluasi pertama tercatat setelah 60 detik.
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
 
