@@ -21,7 +21,10 @@ import {
   Check,
   FileBarChart2,
   Pause,
-  Play
+  Play,
+  Volume2,
+  VolumeX,
+  BellRing,
 } from 'lucide-react';
 
 export default function MobileBottomNav({
@@ -52,7 +55,10 @@ export default function MobileBottomNav({
   onTogglePip,
   onReset,
   onExportCSV,
-  onFileUpload
+  onFileUpload,
+  soundEnabled = true,
+  onToggleSound,
+  onTestSound,
 }) {
   const [activeSheet, setActiveSheet] = useState(null); // 'camera' | 'sensitivity' | 'data' | null
 
@@ -336,6 +342,45 @@ export default function MobileBottomNav({
                       <div className="sheet-action-pill emerald">
                         <span>Buka</span>
                         <ChevronRight size={13} />
+                      </div>
+                    </button>
+
+                    {/* Audio Mute & Test Controls */}
+                    <button
+                      type="button"
+                      onClick={onToggleSound}
+                      className={`sheet-action-card ${soundEnabled ? 'active' : ''}`}
+                    >
+                      <div className="sheet-card-left">
+                        <div className={`sheet-icon-pill ${soundEnabled ? 'tint-emerald' : 'tint-amber'}`}>
+                          {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+                        </div>
+                        <div className="sheet-card-text">
+                          <span className="sheet-card-title">Suara Peringatan ({soundEnabled ? 'Aktif' : 'Mute'})</span>
+                          <span className="sheet-card-desc">Atur bunyi alarm saat kedipan di bawah standar</span>
+                        </div>
+                      </div>
+                      <div className={`sheet-toggle-switch ${soundEnabled ? 'on' : 'off'}`}>
+                        <div className="switch-thumb" />
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onTestSound?.()}
+                      className="sheet-action-card"
+                    >
+                      <div className="sheet-card-left">
+                        <div className="sheet-icon-pill tint-cyan">
+                          <BellRing size={18} />
+                        </div>
+                        <div className="sheet-card-text">
+                          <span className="sheet-card-title">Test Suara Peringatan</span>
+                          <span className="sheet-card-desc">Uji nada alarm Web Audio API di perangkat ini</span>
+                        </div>
+                      </div>
+                      <div className="sheet-action-pill emerald">
+                        <span>Test</span>
                       </div>
                     </button>
 

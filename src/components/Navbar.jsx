@@ -18,6 +18,9 @@ import {
   FlipHorizontal,
   PictureInPicture2,
   Lock,
+  Volume2,
+  VolumeX,
+  BellRing,
 } from 'lucide-react';
 import OcularVisionLogo from './ui/OcularVisionLogo';
 
@@ -48,6 +51,9 @@ export default function Navbar({
   onToggleMirror,
   inputMode = 'webcam',
   onTogglePip,
+  soundEnabled = true,
+  onToggleSound,
+  onTestSound,
 }) {
   const [showSettings, setShowSettings] = useState(false);
   const popoverRef = useRef(null);
@@ -204,6 +210,26 @@ export default function Navbar({
               {currentView === 'studio' && (
                 <>
                   <div className="popover-divider" />
+
+              <button
+                type="button"
+                onClick={onToggleSound}
+                className={`popover-item-btn ${soundEnabled ? 'active' : ''}`}
+              >
+                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                <span>Suara Peringatan ({soundEnabled ? 'Aktif' : 'Mute'})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onTestSound?.()}
+                className="popover-item-btn"
+              >
+                <BellRing size={14} />
+                <span>Test Suara</span>
+              </button>
+
+              <div className="popover-divider" />
                   <button
                     type="button"
                     onClick={onToggleLandmarks}
@@ -243,6 +269,26 @@ export default function Navbar({
                   </button>
                 </>
               )}
+
+              <div className="popover-divider" />
+
+              <button
+                type="button"
+                onClick={onToggleSound}
+                className={`popover-item-btn ${soundEnabled ? 'active' : ''}`}
+              >
+                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                <span>Suara Peringatan ({soundEnabled ? 'Aktif' : 'Mute'})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onTestSound?.()}
+                className="popover-item-btn"
+              >
+                <BellRing size={14} />
+                <span>Test Suara</span>
+              </button>
 
               <div className="popover-divider" />
 

@@ -94,6 +94,14 @@ export default function App() {
   const [mirrorCamera, setMirrorCamera] = useState(true);
   const [showLandmarks, setShowLandmarks] = useState(true);
   const [showHaarRoi, setShowHaarRoi] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ocular_sound_enabled');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [isPipActive, setIsPipActive] = useState(false);
   const togglePipRef = useRef(null);
   const fileUploadRef = useRef(null);
@@ -116,6 +124,16 @@ export default function App() {
   useEffect(() => {
     tracker.setThreshold(threshold);
   }, [threshold, tracker]);
+
+  // Sync audio feedback mute state
+  useEffect(() => {
+    audioFeedback.setEnabled(soundEnabled);
+    try {
+      localStorage.setItem('ocular_sound_enabled', String(soundEnabled));
+    } catch {
+      // ignore storage errors
+    }
+  }, [soundEnabled]);
 
   // Keep minuteLogsRef synced
   useEffect(() => {
@@ -463,6 +481,9 @@ export default function App() {
           onToggleMirror={() => setMirrorCamera((p) => !p)}
           inputMode={inputMode}
           onTogglePip={() => togglePipRef.current?.()}
+          soundEnabled={soundEnabled}
+          onToggleSound={() => setSoundEnabled((p) => !p)}
+          onTestSound={() => audioFeedback.playTestSound()}
         />
       )}
 
@@ -788,6 +809,9 @@ export default function App() {
           onReset={handleReset}
           onExportCSV={handleExportCSV}
           onFileUpload={(e) => fileUploadRef.current?.(e)}
+          soundEnabled={soundEnabled}
+          onToggleSound={() => setSoundEnabled((p) => !p)}
+          onTestSound={() => audioFeedback.playTestSound()}
         />
       )}
 

@@ -119,6 +119,9 @@ export default function VideoCanvasFeed({
   };
 
   const [errorMessage, setErrorMessage] = useState(null);
+  const [faceStatus, setFaceStatus] = useState('standby'); // 'standby' | 'ready' | 'no_face' | 'low_light'
+  const lastLightCheckRef = useRef(0);
+  const lastFaceSeenRef = useRef(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPipActive, setIsPipActive] = useState(false);
   const pipVideoRef = useRef(null);
@@ -416,6 +419,7 @@ export default function VideoCanvasFeed({
           // 3. Extract Haar ROIs
           const rois = haarRoiTracker.extractRois(landmarks, w, h);
 
+          lastFaceSeenRef.current = Date.now();
           latestDataRef.current = {
             landmarks,
             rois,
@@ -460,6 +464,37 @@ export default function VideoCanvasFeed({
         }
         ctx.drawImage(video, 0, 0, w, h);
         ctx.restore();
+
+        // Lightweight lighting & face presence check (~every 600ms)
+        const nowMs = Date.now();
+        if (nowMs - lastLightCheckRef.current > 600) {
+          lastLightCheckRef.current = nowMs;
+          try {
+            const sampleW = 48;
+            const sampleH = 48;
+            const sx = Math.max(0, Math.floor((w - sampleW) / 2));
+            const sy = Math.max(0, Math.floor((h - sampleH) / 2));
+            const pixels = ctx.getImageData(sx, sy, sampleW, sampleH).data;
+            let lumaSum = 0;
+            const step = 16; // sample every 4th pixel for near-zero CPU cost
+            let count = 0;
+            for (let i = 0; i < pixels.length; i += step) {
+              lumaSum += 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+              count += 1;
+            }
+            const avgLuma = count > 0 ? lumaSum / count : 128;
+            const hasRecentFace = latestDataRef.current !== null || (nowMs - lastFaceSeenRef.current < 1400);
+            if (avgLuma < 40) {
+              setFaceStatus('low_light');
+            } else if (hasRecentFace) {
+              setFaceStatus('ready');
+            } else {
+              setFaceStatus('no_face');
+            }
+          } catch {
+            // ignore tainted canvas edge cases
+          }
+        }
 
         // Draw HUD Overlays if face detected (detection continues running even if both overlays are hidden)
         const data = latestDataRef.current;
@@ -666,9 +701,24 @@ export default function VideoCanvasFeed({
           </button>
         </div>
 
-        <span className="overlay-detect-pill" title="Deteksi wajah & kedipan tetap berjalan aktif di latar belakang">
-          <span className={`live-dot ${isReady ? 'ready' : ''}`} />
-          <span>Deteksi Aktif</span>
+        <span
+          className={`overlay-detect-pill status-${errorMessage ? 'standby' : faceStatus}`}
+          title="Status deteksi wajah dan kondisi pencahayaan secara real-time"
+        >
+          <span className={`live-dot ${!errorMessage && faceStatus === 'ready' ? 'ready' : ''}`} />
+          <span>
+            {errorMessage
+              ? 'Kamera Nonaktif'
+              : faceStatus === 'ready'
+                ? 'Wajah Terdeteksi'
+                : faceStatus === 'low_light'
+                  ? 'Cahaya Terlalu Gelap'
+                  : faceStatus === 'no_face'
+                    ? 'Wajah Tidak Terlihat'
+                    : isReady
+                      ? 'Menyiapkan...'
+                      : 'Memuat Model...'}
+          </span>
         </span>
       </div>
 

@@ -87,6 +87,16 @@ class AudioFeedback {
       // Audio autoplay policy fallback
     }
   }
+
+  /**
+   * Manual audio test chime triggered from Settings
+   */
+  playTestSound() {
+    const prev = this.enabled;
+    this.enabled = true;
+    this.playAlertTone();
+    this.enabled = prev;
+  }
 }
 
 export const audioFeedback = new AudioFeedback();
