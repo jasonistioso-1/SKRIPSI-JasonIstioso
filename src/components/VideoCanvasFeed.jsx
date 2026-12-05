@@ -490,10 +490,10 @@ export default function VideoCanvasFeed({
             }
             const avgLuma = count > 0 ? lumaSum / count : 128;
             const hasRecentFace = latestDataRef.current !== null || (nowMs - lastFaceSeenRef.current < 1400);
-            if (avgLuma < 40) {
+            if (hasRecentFace) {
+              setFaceStatus(avgLuma < 22 ? 'low_light' : 'ready');
+            } else if (avgLuma < 36) {
               setFaceStatus('low_light');
-            } else if (hasRecentFace) {
-              setFaceStatus('ready');
             } else {
               setFaceStatus('no_face');
             }
@@ -809,7 +809,7 @@ export default function VideoCanvasFeed({
         )}
 
         {/* Clean Minimal Bottom Video Corner Controls */}
-        <div className="studio-hud-bottom">
+        <div className={`studio-hud-bottom ${!(!isSimpleView && inputMode === 'sample') ? 'compact-right' : ''}`}>
           <div className="btn-group">
             {!isSimpleView && inputMode === 'sample' && (
               <>

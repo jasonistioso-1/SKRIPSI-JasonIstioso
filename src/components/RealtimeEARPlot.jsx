@@ -100,11 +100,21 @@ export default function RealtimeEARPlot({
     ctx.lineTo(width - paddingRight, thresholdY);
     ctx.stroke();
 
-    // Threshold Badge
-    ctx.fillStyle = '#f43f5e';
+    // Threshold Badge with crisp backing pill so live waveform never obscures it
+    const thrLabel = `THR ${threshold.toFixed(3)}`;
     ctx.font = '600 10px JetBrains Mono, monospace';
+    const thrW = ctx.measureText(thrLabel).width + 10;
+    const thrX = width - paddingRight - thrW - 2;
+    const thrY = Math.max(paddingTop + 2, thresholdY - 19);
+    ctx.fillStyle = 'rgba(9, 9, 12, 0.88)';
+    ctx.fillRect(thrX, thrY, thrW, 15);
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([]);
+    ctx.strokeRect(thrX, thrY, thrW, 15);
+    ctx.fillStyle = '#fb7185';
     ctx.textAlign = 'right';
-    ctx.fillText(`THR: ${threshold.toFixed(3)}`, width - paddingRight - 4, thresholdY - 6);
+    ctx.fillText(thrLabel, width - paddingRight - 7, thrY + 11);
 
     // Draw Smooth Waveform
     if (earHistory.length > 1) {
