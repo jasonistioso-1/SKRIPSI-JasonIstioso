@@ -810,7 +810,7 @@ export default function App() {
                             ) : (
                               <tr>
                                 <td colSpan={4} style={{ color: '#71717a', textAlign: 'center', padding: '14px 10px' }}>
-                                  Belum ada menit selesai — evaluasi pertama tercatat setelah 60 detik.
+                                  Menunggu menit pertama (60 detik)
                                 </td>
                               </tr>
                             )}
