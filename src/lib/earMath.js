@@ -9,7 +9,7 @@
 import {
   FRAME_COUNTING_DEFAULTS,
   validateBlinkFrameCounting,
-} from '../engine/blinkCounter';
+} from '../engine/blinkCounter.js';
 
 // 16 Landmarks per eye for visual contour drawing
 export const RIGHT_EYE_LANDMARKS = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
@@ -68,7 +68,9 @@ export class BlinkTracker {
     this.isBlinking = false;
     this.lastBlinkTime = 0;
     this.blinkStartTime = 0;
-    this.refractoryPeriodMs = 180; // Minimum 180ms cooldown to prevent multi-count stutter
+    this.minBlinkEar = Infinity;
+    this.bothEyesClosedInEpisode = true;
+    this.refractoryPeriodMs = FRAME_COUNTING_DEFAULTS.refractoryPeriodMs; // Minimum 180ms cooldown to prevent multi-count stutter
 
     // Adaptive Baseline Calibration
     this.isCalibrating = false;
@@ -130,6 +132,8 @@ export class BlinkTracker {
     this.isBlinking = false;
     this.lastBlinkTime = 0;
     this.blinkStartTime = 0;
+    this.minBlinkEar = Infinity;
+    this.bothEyesClosedInEpisode = true;
     this.smoothedEar = null;
     this.earHistory = [];
     this.blinkEvents = [];
@@ -167,17 +171,26 @@ export class BlinkTracker {
       this.calibrationSamples.push(rawEar);
     }
 
-    // 2. Blink Detection Logic with Debounce
+    // 2. Blink Detection Logic with Full-Closure & Debounce Validation
     let blinkDetected = false;
+    const fullClosureThreshold = Number((this.earThreshold * FRAME_COUNTING_DEFAULTS.fullClosureFactor).toFixed(3));
 
     if (ear < this.earThreshold) {
       if (this.frameCounter === 0) {
         this.blinkStartTime = now;
+        this.minBlinkEar = ear;
+        this.bothEyesClosedInEpisode = false;
+      } else {
+        this.minBlinkEar = Math.min(this.minBlinkEar, ear);
+      }
+      if (Math.max(leftEar, rightEar) <= this.earThreshold * 1.12) {
+        this.bothEyesClosedInEpisode = true;
       }
       this.frameCounter += 1;
-      this.isBlinking = true;
+      // Only mark active blink state once eyes cross full-closure depth
+      this.isBlinking = this.minBlinkEar <= fullClosureThreshold;
     } else {
-      // Check Modifikasi Frame Counting temporal rules (min/max closed frames + refractory cooldown)
+      // Check Modifikasi Frame Counting temporal rules + full-closure peak confirmation
       const { isValidBlink } = validateBlinkFrameCounting({
         closedFrames: this.frameCounter,
         minClosedFrames: this.consecFrames,
@@ -185,6 +198,9 @@ export class BlinkTracker {
         now,
         lastBlinkTime: this.lastBlinkTime,
         refractoryPeriodMs: this.refractoryPeriodMs,
+        minBlinkEar: this.minBlinkEar,
+        fullClosureThreshold,
+        bothEyesClosed: this.bothEyesClosedInEpisode,
       });
 
       if (isValidBlink) {
@@ -200,13 +216,15 @@ export class BlinkTracker {
           frame: frameIndex,
           timestamp: Math.round(this.activeElapsedMs || (now - this.sessionStartTime)),
           clockTime: new Date().toLocaleTimeString('id-ID', { hour12: false }),
-          ear: ear,
+          ear: Number(this.minBlinkEar.toFixed(3)),
           durationMs,
           consecFramesReached: this.frameCounter,
         });
       }
       this.frameCounter = 0;
       this.blinkStartTime = 0;
+      this.minBlinkEar = Infinity;
+      this.bothEyesClosedInEpisode = true;
       this.isBlinking = false;
     }
 

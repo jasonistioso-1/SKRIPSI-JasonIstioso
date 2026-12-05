@@ -12,10 +12,12 @@ export const FRAME_COUNTING_DEFAULTS = {
   minClosedFrames: 2,
   maxClosedFrames: 15,
   refractoryPeriodMs: 180,
+  fullClosureFactor: 0.82, // EAR must dip <= 82% of threshold (e.g. <= 0.180 for THR 0.220) to confirm full eye closure
 };
 
 /**
- * Validasi apakah durasi penutupan mata memenuhi kriteria kedipan normal (Modifikasi Frame Counting).
+ * Validasi apakah durasi penutupan mata memenuhi kriteria kedipan normal (Modifikasi Frame Counting)
+ * dan benar-benar mencapai penutupan penuh (full eye closure).
  */
 export function validateBlinkFrameCounting({
   closedFrames,
@@ -24,12 +26,21 @@ export function validateBlinkFrameCounting({
   now = Date.now(),
   lastBlinkTime = 0,
   refractoryPeriodMs = FRAME_COUNTING_DEFAULTS.refractoryPeriodMs,
+  minBlinkEar = null,
+  fullClosureThreshold = null,
+  bothEyesClosed = true,
 }) {
   const withinDurationWindow = closedFrames >= minClosedFrames && closedFrames <= maxClosedFrames;
   const cooldownPassed = now - lastBlinkTime > refractoryPeriodMs;
+  const reachedFullClosure =
+    minBlinkEar === null || fullClosureThreshold === null
+      ? true
+      : minBlinkEar <= fullClosureThreshold;
+
   return {
-    isValidBlink: withinDurationWindow && cooldownPassed,
+    isValidBlink: withinDurationWindow && cooldownPassed && reachedFullClosure && bothEyesClosed,
     isProlongedClosure: closedFrames > maxClosedFrames,
+    reachedFullClosure,
   };
 }
 
@@ -82,3 +93,4 @@ export class ScreenDistanceMonitor {
     this.isTooClose = false;
   }
 }
+
