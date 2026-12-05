@@ -103,23 +103,6 @@ export default function Navbar({
         </button>
 
         <button
-          type="button"
-          onClick={() => onViewChange?.('results')}
-          className={`view-tab-btn ${currentView === 'results' ? 'active' : ''} unlocked ${
-            hasMinuteAlert ? 'has-alert' : ''
-          }`}
-          title="Buka Analisis Hasil Pemeriksaan"
-        >
-          <FileBarChart2 size={13} />
-          <span>Hasil</span>
-          {(completedMinutesCount > 0 || hasMinuteAlert) && (
-            <span className={`nav-tab-badge ${hasMinuteAlert ? 'alert' : ''}`}>
-              {hasMinuteAlert ? '!' : completedMinutesCount}
-            </span>
-          )}
-        </button>
-
-        <button
           onClick={onEditUsername}
           className="nav-operator-pill"
           title="Ubah nama"

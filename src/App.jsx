@@ -771,7 +771,7 @@ export default function App() {
                         id="btn-analisis-hasil"
                       >
                         <FileBarChart2 size={14} />
-                        <span>Lihat Surat Hasil &amp; PDF</span>
+                        <span>Akhiri Sesi &amp; Lihat Hasil</span>
                         <ArrowRight size={14} />
                       </button>
                     </div>
