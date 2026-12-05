@@ -58,12 +58,17 @@ export default function VideoCanvasFeed({
   const [customVideoUrl, setCustomVideoUrl] = useState(null);
 
   useEffect(() => {
-    if (initialVideo) {
-      setSampleVideo(initialVideo);
+    if (initialVideo && propSampleVideo === undefined) {
+      setLocalSampleVideo(initialVideo);
       latestDataRef.current = null;
     }
-    if (initialMode) setInputMode(initialMode);
-  }, [initialVideo, initialMode]);
+  }, [initialVideo, propSampleVideo]);
+
+  useEffect(() => {
+    if (initialMode && propInputMode === undefined) {
+      setLocalInputMode(initialMode);
+    }
+  }, [initialMode, propInputMode]);
 
   // Display toggles
   const [isPlaying, setIsPlaying] = useState(false);
@@ -261,6 +266,7 @@ export default function VideoCanvasFeed({
     if (inputMode === 'webcam') {
       startCamera();
     } else {
+      setErrorMessage(null);
       stopWebcamStream();
       const video = videoRef.current;
       if (video) {

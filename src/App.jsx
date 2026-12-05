@@ -660,7 +660,6 @@ export default function App() {
           {/* Dual Screen Display: Video on Left, Oscilloscope on Right */}
           <div className="dashboard-grid">
             <VideoCanvasFeed
-              key={`${selectedVideo}-${initialMode}`}
               faceMesh={faceMeshInstance}
               isReady={isReady}
               tracker={tracker}
