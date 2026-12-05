@@ -561,18 +561,32 @@ export default function App() {
 
           <main className="main-content simple-telemetry-main">
             {minuteAlert && (
-              <div className={`minute-alert-banner ${minuteAlert.severity}`}>
-                <div className="minute-alert-left">
-                  <AlertTriangle size={18} />
-                  <span>{minuteAlert.message}</span>
-                </div>
-                <div className="minute-alert-actions">
-                  <button type="button" onClick={() => setCurrentView('results')} className="minute-alert-cta">
-                    Lihat Hasil
-                  </button>
-                  <button type="button" onClick={() => setMinuteAlert(null)} className="minute-alert-close">
-                    ✕
-                  </button>
+              <div className="minute-alert-backdrop" onClick={() => setMinuteAlert(null)}>
+                <div
+                  className={`minute-alert-modal ${minuteAlert.severity}`}
+                  onClick={(e) => e.stopPropagation()}
+                  role="alertdialog"
+                  aria-live="assertive"
+                >
+                  <div className="minute-alert-icon-pulse">
+                    <AlertTriangle size={28} />
+                  </div>
+                  <div className="minute-alert-body">
+                    <span className="minute-alert-kicker">
+                      {minuteAlert.severity === 'critical' ? 'STATUS KRITIS (< 10 / MENIT)' : 'PERINGATAN DINI (< 15 / MENIT)'}
+                    </span>
+                    <strong>Peringatan Kedipan (Menit ke-{minuteAlert.minuteNumber})</strong>
+                    <p>{minuteAlert.message}</p>
+                  </div>
+                  <div className="minute-alert-actions">
+                    <button type="button" onClick={() => setMinuteAlert(null)} className="minute-alert-dismiss">
+                      Lanjut Pantau
+                    </button>
+                    <button type="button" onClick={() => setCurrentView('results')} className="minute-alert-cta">
+                      <span>Lihat Analisis Hasil</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -621,38 +635,45 @@ export default function App() {
             </div>
           )}
 
-          {/* 1-Minute Insufficient Blink Alert Banner */}
+          {/* 1-Minute Insufficient Blink Centered Alert Modal */}
           {minuteAlert && (
-            <div className={`minute-alert-banner ${minuteAlert.severity}`}>
-              <div className="minute-alert-left">
+            <div className="minute-alert-backdrop" onClick={() => setMinuteAlert(null)}>
+              <div
+                className={`minute-alert-modal ${minuteAlert.severity}`}
+                onClick={(e) => e.stopPropagation()}
+                role="alertdialog"
+                aria-live="assertive"
+              >
                 <div className="minute-alert-icon-pulse">
-                  <AlertTriangle size={18} />
+                  <AlertTriangle size={28} />
                 </div>
-                <div>
+                <div className="minute-alert-body">
+                  <span className="minute-alert-kicker">
+                    {minuteAlert.severity === 'critical' ? 'STATUS KRITIS (< 10 / MENIT)' : 'PERINGATAN DINI (< 15 / MENIT)'}
+                  </span>
                   <strong>Peringatan Kedipan (Menit ke-{minuteAlert.minuteNumber})</strong>
                   <p>{minuteAlert.message}</p>
                 </div>
-              </div>
-              <div className="minute-alert-actions">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStats(tracker.getStatistics());
-                    setCurrentView('results');
-                  }}
-                  className="minute-alert-cta"
-                >
-                  <span>Lihat Analisis Hasil</span>
-                  <ArrowRight size={13} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMinuteAlert(null)}
-                  className="minute-alert-close"
-                  title="Tutup"
-                >
-                  ✕
-                </button>
+                <div className="minute-alert-actions">
+                  <button
+                    type="button"
+                    onClick={() => setMinuteAlert(null)}
+                    className="minute-alert-dismiss"
+                  >
+                    Lanjut Pantau
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStats(tracker.getStatistics());
+                      setCurrentView('results');
+                    }}
+                    className="minute-alert-cta"
+                  >
+                    <span>Lihat Analisis Hasil</span>
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
               </div>
             </div>
           )}

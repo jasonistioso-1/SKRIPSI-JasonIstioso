@@ -6550,49 +6550,53 @@ body {
   font-size: 0.85rem;
 }
 
-.minute-alert-banner {
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, rgba(244, 63, 94, 0.18), rgba(245, 158, 11, 0.12));
-  border: 1px solid rgba(244, 63, 94, 0.45);
-  color: #ffe4e6;
+.minute-alert-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  box-shadow: 0 8px 24px rgba(244, 63, 94, 0.18);
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 7, 15, 0.64);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.minute-alert-banner.warning {
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(244, 63, 94, 0.1));
-  border-color: rgba(245, 158, 11, 0.48);
+.minute-alert-modal {
+  width: min(460px, 94vw);
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: rgba(18, 12, 20, 0.94);
+  border: 1.5px solid rgba(244, 63, 94, 0.58);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 42px rgba(244, 63, 94, 0.25);
+  color: #ffe4e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.minute-alert-modal.warning {
+  background: rgba(20, 16, 10, 0.95);
+  border-color: rgba(245, 158, 11, 0.62);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 42px rgba(245, 158, 11, 0.24);
   color: #fef3c7;
 }
 
-.minute-alert-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.8rem;
-  line-height: 1.35;
-}
-
-.minute-alert-left strong {
-  display: block;
-  font-size: 0.82rem;
-  margin-bottom: 1px;
-}
-
-.minute-alert-left p {
-  margin: 0;
-  opacity: 0.92;
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .minute-alert-icon-pulse {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
   background: rgba(244, 63, 94, 0.22);
+  border: 1px solid rgba(244, 63, 94, 0.45);
   color: #fb7185;
   display: flex;
   align-items: center;
@@ -6601,34 +6605,87 @@ body {
   animation: pulseBadge 1.4s infinite;
 }
 
+.minute-alert-modal.warning .minute-alert-icon-pulse {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.minute-alert-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.minute-alert-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+}
+
+.minute-alert-modal.warning .minute-alert-kicker {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.minute-alert-body strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.minute-alert-body p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
 .minute-alert-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.minute-alert-dismiss {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.minute-alert-dismiss:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .minute-alert-cta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 6px;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 8px;
   background: #ffffff;
   color: #09090b;
   border: none;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  cursor: pointer;
-}
-
-.minute-alert-close {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  color: #ffffff;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
   cursor: pointer;
 }
 
