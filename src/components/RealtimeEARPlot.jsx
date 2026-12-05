@@ -50,10 +50,10 @@ export default function RealtimeEARPlot({
     // Clear canvas
     ctx.clearRect(0, 0, width, height);
 
-    // Deep studio gradient background matching glass card surface
+    // Translucent studio gradient background so frosted aurora depth shows through
     const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    bgGrad.addColorStop(0, '#0b0e17');
-    bgGrad.addColorStop(1, '#080a10');
+    bgGrad.addColorStop(0, 'rgba(9, 14, 26, 0.42)');
+    bgGrad.addColorStop(1, 'rgba(6, 10, 19, 0.62)');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 

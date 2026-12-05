@@ -77,20 +77,19 @@ body {
   width: 100%;
 }
 
-/* Studio & Simple Modes: Fixed 100vh Viewport with Layered Midnight Obsidian Aurora Background */
+/* Studio & Simple Modes: Fixed 100vh Viewport with Rich Midnight Aurora & Glass Depth */
 .app-container:not(.landing-mode) {
   height: 100vh;
   min-height: 100vh;
   overflow: hidden;
-  background-color: #06080e;
+  background-color: #070b14;
   background-image:
-    radial-gradient(58% 46% at 12% 0%, rgba(56, 189, 248, 0.13) 0%, transparent 62%),
-    radial-gradient(50% 44% at 90% 4%, rgba(244, 63, 94, 0.10) 0%, transparent 60%),
-    radial-gradient(60% 48% at 50% 100%, rgba(37, 99, 235, 0.16) 0%, transparent 68%),
-    radial-gradient(45% 40% at 72% 65%, rgba(16, 185, 129, 0.05) 0%, transparent 65%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(62% 52% at 8% 0%, rgba(14, 165, 233, 0.24) 0%, transparent 62%),
+    radial-gradient(54% 48% at 92% 2%, rgba(99, 102, 241, 0.20) 0%, transparent 60%),
+    radial-gradient(48% 42% at 85% 96%, rgba(244, 63, 94, 0.14) 0%, transparent 62%),
+    radial-gradient(64% 50% at 32% 100%, rgba(37, 99, 235, 0.24) 0%, transparent 66%),
+    radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 26px 26px;
 }
 
 /* Landing Mode: Natural full page scrolling for multi-section experience */
@@ -117,11 +116,11 @@ body {
   gap: 12px;
   height: 52px;
   padding: 0 18px;
-  background: rgba(8, 10, 16, 0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  background: rgba(8, 12, 22, 0.62);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
   flex-shrink: 0;
   z-index: 100;
 }
@@ -398,12 +397,12 @@ body {
 
 /* Clean Studio Card */
 .glass-card {
-  background: rgba(14, 17, 26, 0.70);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(12, 16, 28, 0.58);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 36px -8px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 18px 40px -10px rgba(0, 0, 0, 0.65);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -806,9 +805,9 @@ body {
   flex-direction: column;
   justify-content: space-between;
   padding: 9px 11px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   border-radius: 10px;
   min-width: 0;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -5990,11 +5989,11 @@ body {
   flex-direction: column;
   padding: 0 !important;
   overflow: hidden;
-  background: rgba(14, 17, 26, 0.70) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 36px -8px rgba(0, 0, 0, 0.65);
+  background: rgba(12, 16, 28, 0.58) !important;
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 18px 40px -10px rgba(0, 0, 0, 0.65);
 }
 
 .clinical-panel-head {
