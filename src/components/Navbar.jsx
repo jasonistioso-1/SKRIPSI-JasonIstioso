@@ -71,37 +71,8 @@ export default function Navbar({
 
   return (
     <header className="navbar">
-      {/* Brand */}
-      <div className="nav-brand">
-        <div className="brand-icon-box" title="Eye Blink Detection System">
-          <OcularVisionLogo size={18} />
-        </div>
-        <div className="brand-text">
-          <div className="brand-title">Eye Blink Detection System</div>
-          <div className="brand-subtitle">Jason Istioso&apos;s Clinic</div>
-        </div>
-      </div>
-
-      {/* 3-Tab Page Switcher + Name */}
-      <div className="nav-view-switcher">
-        <button
-          type="button"
-          onClick={() => onViewChange?.('landing')}
-          className={`view-tab-btn ${currentView === 'landing' ? 'active' : ''}`}
-        >
-          <Home size={13} />
-          <span>Home</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onViewChange?.('studio')}
-          className={`view-tab-btn ${currentView === 'studio' ? 'active' : ''}`}
-        >
-          <LayoutDashboard size={13} />
-          <span>Studio</span>
-        </button>
-
+      {/* Left: Account Name + Page Switcher */}
+      <div className="nav-left-group">
         <button
           onClick={onEditUsername}
           className="nav-operator-pill"
@@ -114,6 +85,40 @@ export default function Navbar({
           </span>
         </button>
 
+        <div className="nav-view-switcher">
+          <button
+            type="button"
+            onClick={() => onViewChange?.('landing')}
+            className={`view-tab-btn ${currentView === 'landing' ? 'active' : ''}`}
+          >
+            <Home size={13} />
+            <span>Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onViewChange?.('studio')}
+            className={`view-tab-btn ${currentView === 'studio' ? 'active' : ''}`}
+          >
+            <LayoutDashboard size={13} />
+            <span>Studio</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Center: Main Title */}
+      <div className="nav-brand nav-brand-center">
+        <div className="brand-icon-box" title="Eye Blink Detection System">
+          <OcularVisionLogo size={18} />
+        </div>
+        <div className="brand-text">
+          <div className="brand-title">Eye Blink Detection System</div>
+          <div className="brand-subtitle">Jason Istioso&apos;s Clinic</div>
+        </div>
+      </div>
+
+      {/* Right: Studio Controls & Mobile Blink Counter */}
+      <div className="nav-right-group">
         <div
           className="nav-fps nav-fps-mobile-only"
           style={{
@@ -123,10 +128,8 @@ export default function Navbar({
         >
           <span style={{ color: '#fb7185', fontWeight: 700 }}>{totalBlinks}</span>
         </div>
-      </div>
 
-      {/* Minimal Right Controls */}
-      <div className="nav-actions">
+        <div className="nav-actions">
         {currentView === 'studio' && (
           <button
             type="button"
@@ -300,6 +303,7 @@ export default function Navbar({
               </button>
             </div>
           )}
+        </div>
         </div>
       </div>
     </header>

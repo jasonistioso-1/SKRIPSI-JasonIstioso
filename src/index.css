@@ -123,14 +123,29 @@ body {
   z-index: 100;
 }
 
-.nav-brand {
+.nav-left-group {
   justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nav-brand {
+  justify-self: center;
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
+}
+
+.nav-right-group {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .brand-icon-box {
@@ -5031,10 +5046,23 @@ body {
     gap: 8px !important;
   }
 
+  .navbar .nav-left-group {
+    flex: 0 0 auto;
+  }
+
   .navbar .nav-brand {
     flex: 1 1 auto !important;
+    justify-content: center !important;
     min-width: 0 !important;
     overflow: hidden !important;
+  }
+
+  .navbar .brand-icon-box {
+    display: none !important;
+  }
+
+  .navbar .nav-right-group {
+    flex: 0 0 auto;
   }
 
   .navbar .brand-subtitle {
@@ -5042,20 +5070,15 @@ body {
   }
 
   .navbar .brand-title {
-    font-size: 0.85rem !important;
+    font-size: 0.84rem !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    text-align: center !important;
   }
 
   .navbar .nav-view-switcher {
-    display: flex !important;
-    align-items: center !important;
-    flex-shrink: 0 !important;
-    gap: 6px !important;
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
+    display: none !important; /* Managed via 5-item mobile bottom nav */
   }
 
   .navbar .nav-view-switcher .view-tab-btn {
