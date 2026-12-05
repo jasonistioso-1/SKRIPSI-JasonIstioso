@@ -50,8 +50,11 @@ export default function RealtimeEARPlot({
     // Clear canvas
     ctx.clearRect(0, 0, width, height);
 
-    // Deep studio background matching card surface
-    ctx.fillStyle = '#0a0c13';
+    // Deep studio gradient background matching glass card surface
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+    bgGrad.addColorStop(0, '#0b0e17');
+    bgGrad.addColorStop(1, '#080a10');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
     // Coordinate mapping
@@ -76,7 +79,7 @@ export default function RealtimeEARPlot({
     const ticks = plotH < 140 ? [0.15, 0.25, 0.35] : [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
     ticks.forEach((level) => {
       const y = earToY(level);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.065)';
       ctx.setLineDash([]);
       ctx.beginPath();
       ctx.moveTo(paddingLeft, y);
@@ -100,21 +103,21 @@ export default function RealtimeEARPlot({
     ctx.lineTo(width - paddingRight, thresholdY);
     ctx.stroke();
 
-    // Threshold Badge with crisp backing pill so live waveform never obscures it
+    // Threshold Badge anchored on left side so live right-edge samples never overlap it
     const thrLabel = `THR ${threshold.toFixed(3)}`;
     ctx.font = '600 10px Inter, system-ui, sans-serif';
     const thrW = ctx.measureText(thrLabel).width + 10;
-    const thrX = width - paddingRight - thrW - 2;
+    const thrX = paddingLeft + 6;
     const thrY = Math.max(paddingTop + 2, thresholdY - 19);
-    ctx.fillStyle = 'rgba(9, 9, 12, 0.88)';
+    ctx.fillStyle = 'rgba(10, 12, 19, 0.88)';
     ctx.fillRect(thrX, thrY, thrW, 15);
     ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
     ctx.lineWidth = 1;
     ctx.setLineDash([]);
     ctx.strokeRect(thrX, thrY, thrW, 15);
     ctx.fillStyle = '#fb7185';
-    ctx.textAlign = 'right';
-    ctx.fillText(thrLabel, width - paddingRight - 7, thrY + 11);
+    ctx.textAlign = 'left';
+    ctx.fillText(thrLabel, thrX + 5, thrY + 11);
 
     // Draw Smooth Waveform
     if (earHistory.length > 1) {
