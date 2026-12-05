@@ -77,11 +77,18 @@ body {
   width: 100%;
 }
 
-/* Studio & Simple Modes: Fixed 100vh Viewport without scrollbars */
+/* Studio & Simple Modes: Fixed 100vh Viewport with Layered Obsidian Mesh Background */
 .app-container:not(.landing-mode) {
   height: 100vh;
   min-height: 100vh;
   overflow: hidden;
+  background-color: #07080d;
+  background-image:
+    radial-gradient(60% 50% at 14% 4%, rgba(56, 189, 248, 0.09) 0%, transparent 60%),
+    radial-gradient(55% 48% at 88% 8%, rgba(244, 63, 94, 0.07) 0%, transparent 58%),
+    radial-gradient(65% 45% at 50% 100%, rgba(30, 58, 138, 0.14) 0%, transparent 65%),
+    radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
 }
 
 /* Landing Mode: Natural full page scrolling for multi-section experience */
@@ -373,16 +380,18 @@ body {
 
 /* Clean Studio Card */
 .glass-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  box-shadow: var(--card-shadow);
+  background: rgba(13, 15, 23, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -6px rgba(0, 0, 0, 0.65);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .glass-card:hover {
@@ -5937,8 +5946,10 @@ body {
   flex-direction: column;
   padding: 0 !important;
   overflow: hidden;
-  background: #0c0d12 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(13, 15, 23, 0.84) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
 }
 
 .clinical-panel-head {
@@ -6057,7 +6068,8 @@ body {
 .clinical-spectrum-wrap {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+  padding-top: 2px;
   flex-shrink: 0;
 }
 

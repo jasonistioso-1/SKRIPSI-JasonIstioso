@@ -50,8 +50,8 @@ export default function RealtimeEARPlot({
     // Clear canvas
     ctx.clearRect(0, 0, width, height);
 
-    // Deep matte background
-    ctx.fillStyle = '#09090c';
+    // Deep studio background matching card surface
+    ctx.fillStyle = '#0a0c13';
     ctx.fillRect(0, 0, width, height);
 
     // Coordinate mapping
