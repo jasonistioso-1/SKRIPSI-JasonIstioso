@@ -711,7 +711,6 @@ export default function VideoCanvasFeed({
           className={`overlay-detect-pill status-${errorMessage ? 'standby' : faceStatus}`}
           title="Status deteksi wajah dan kondisi pencahayaan secara real-time"
         >
-          <span className={`live-dot ${!errorMessage && faceStatus === 'ready' ? 'ready' : ''}`} />
           <span>
             {errorMessage
               ? 'Kamera Nonaktif'
