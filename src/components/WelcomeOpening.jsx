@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
 import OcularVisionLogo from './ui/OcularVisionLogo';
 
 export default function WelcomeOpening({ username, isEngineReady = true, onFinish }) {
@@ -59,19 +58,9 @@ export default function WelcomeOpening({ username, isEngineReady = true, onFinis
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className={`lux-loading-script ${isComplete ? 'ready' : ''}`}>
+        <div className={`lux-loading-script ${isComplete ? 'ready' : ''}`} style={{ marginBottom: 4 }}>
           {isComplete ? 'Ready!' : 'Loading...'}
         </div>
-
-        <button
-          onClick={onFinish}
-          className="lux-skip-btn"
-          type="button"
-          id="btn-skip-welcome-intro"
-        >
-          <span>Masuk ke Studio</span>
-          <ArrowRight size={14} />
-        </button>
       </div>
     </div>
   );
