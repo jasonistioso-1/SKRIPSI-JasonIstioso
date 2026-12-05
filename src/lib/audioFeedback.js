@@ -55,7 +55,8 @@ class AudioFeedback {
   }
 
   /**
-   * Distinct double-tone clinical warning chime when 1-minute blink count is below standard.
+   * Extended 2-phrase clinical warning chime (~2.25s, 6 sustained pulses)
+   * when 1-minute blink count is below standard.
    */
   playAlertTone() {
     if (!this.enabled) return;
@@ -67,22 +68,44 @@ class AudioFeedback {
       }
 
       const now = this.ctx.currentTime;
-      const playPulse = (startOffset, freq) => {
+      const playPulse = (startOffset, freq, duration = 0.28, peakGain = 0.24) => {
         const osc = this.ctx.createOscillator();
+        const harmonic = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
+
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now + startOffset);
+        harmonic.type = 'sine';
+        harmonic.frequency.setValueAtTime(freq * 2, now + startOffset);
+
+        const harmonicGain = this.ctx.createGain();
+        harmonicGain.gain.setValueAtTime(0.22, now + startOffset);
+
         gain.gain.setValueAtTime(0.001, now + startOffset);
-        gain.gain.linearRampToValueAtTime(0.18, now + startOffset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + 0.22);
+        gain.gain.linearRampToValueAtTime(peakGain, now + startOffset + 0.025);
+        gain.gain.setValueAtTime(peakGain * 0.85, now + startOffset + duration * 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+
         osc.connect(gain);
+        harmonic.connect(harmonicGain);
+        harmonicGain.connect(gain);
         gain.connect(this.ctx.destination);
+
         osc.start(now + startOffset);
-        osc.stop(now + startOffset + 0.24);
+        harmonic.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+        harmonic.stop(now + startOffset + duration + 0.02);
       };
 
-      playPulse(0, 659.25); // E5
-      playPulse(0.24, 523.25); // C5
+      // Phrase 1 (attention)
+      playPulse(0.00, 783.99, 0.28, 0.23); // G5
+      playPulse(0.30, 659.25, 0.28, 0.23); // E5
+      playPulse(0.60, 783.99, 0.36, 0.25); // G5
+
+      // Phrase 2 (sustained follow-up)
+      playPulse(1.06, 783.99, 0.28, 0.23); // G5
+      playPulse(1.36, 659.25, 0.28, 0.23); // E5
+      playPulse(1.66, 523.25, 0.56, 0.26); // C5 (long tail)
     } catch {
       // Audio autoplay policy fallback
     }
