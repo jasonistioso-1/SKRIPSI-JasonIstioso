@@ -187,10 +187,21 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => onAdjustThreshold(threshold > 0.25 ? -0.06 : 0.06, true)}
-                className={`popover-item-btn ${threshold <= 0.24 ? 'active' : ''}`}
+                className={`popover-item-btn ${threshold <= 0.24 && threshold > 0.195 ? 'active' : ''}`}
               >
                 <Glasses size={14} />
-                <span>Mode Kacamata ({threshold <= 0.24 ? '0.210' : '0.280'})</span>
+                <span>Mode Kacamata ({threshold <= 0.24 && threshold > 0.195 ? '0.210' : '0.280'})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onAdjustThreshold(Math.abs(threshold - 0.19) < 0.005 ? 0.22 : 0.19, 'set')
+                }
+                className={`popover-item-btn ${threshold <= 0.195 ? 'active' : ''}`}
+              >
+                <Eye size={14} />
+                <span>Mode Mata Sipit (0.190)</span>
               </button>
 
               {currentView === 'studio' && (

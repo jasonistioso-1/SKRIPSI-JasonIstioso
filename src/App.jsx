@@ -244,9 +244,11 @@ export default function App() {
     }, 1000);
   };
 
-  // Adjust threshold from Navbar micro-tuner or toggle
+  // Adjust threshold from Navbar micro-tuner, toggle, or preset target
   const handleAdjustThreshold = (delta, isToggle = false) => {
-    if (isToggle) {
+    if (isToggle === 'set') {
+      setThreshold(Math.max(0.14, Math.min(0.4, Number(delta.toFixed(3)))));
+    } else if (isToggle) {
       setThreshold((prev) => (prev <= 0.24 ? 0.28 : 0.21));
     } else {
       setThreshold((prev) =>

@@ -189,16 +189,31 @@ export default function VideoCanvasFeed({
         pipVideo.muted = true;
         pipVideo.playsInline = true;
         pipVideo.style.position = 'fixed';
+        pipVideo.style.top = '-9999px';
+        pipVideo.style.left = '-9999px';
         pipVideo.style.pointerEvents = 'none';
         pipVideo.style.opacity = '0';
-        pipVideo.style.width = '1px';
-        pipVideo.style.height = '1px';
+        pipVideo.style.width = 'auto';
+        pipVideo.style.height = 'auto';
+        pipVideo.style.objectFit = 'contain';
         document.body.appendChild(pipVideo);
         pipVideoRef.current = pipVideo;
       }
 
+      if (canvas.width > 0 && canvas.height > 0) {
+        pipVideo.width = canvas.width;
+        pipVideo.height = canvas.height;
+      }
+
       pipVideo.srcObject = stream;
       await pipVideo.play();
+      if (pipVideo.readyState < 1 || pipVideo.videoWidth === 0) {
+        await new Promise((resolve) => {
+          const done = () => resolve();
+          pipVideo.addEventListener('loadedmetadata', done, { once: true });
+          setTimeout(done, 500);
+        });
+      }
       await pipVideo.requestPictureInPicture();
       setIsPipActive(true);
 
@@ -556,8 +571,17 @@ export default function VideoCanvasFeed({
           }
         }
 
-        // Send frame to FaceMesh detector if ready, not paused, and not busy
-        if (faceMesh && isReady && !isProcessingRef.current && !video.paused && !propIsPaused) {
+        // Send frame to FaceMesh detector if ready, not paused, and video dimensions are valid
+        if (
+          faceMesh &&
+          isReady &&
+          !isProcessingRef.current &&
+          !video.paused &&
+          !propIsPaused &&
+          video.readyState >= 2 &&
+          video.videoWidth > 0 &&
+          video.videoHeight > 0
+        ) {
           try {
             isProcessingRef.current = true;
             await faceMesh.send({ image: video });
@@ -598,7 +622,18 @@ export default function VideoCanvasFeed({
       worker.onmessage = async () => {
         if (!document.hidden || !isMounted) return;
         const video = videoRef.current;
-        if (!video || video.paused || propIsPaused || !faceMesh || !isReady || isProcessingRef.current) return;
+        if (
+          !video ||
+          video.paused ||
+          propIsPaused ||
+          !faceMesh ||
+          !isReady ||
+          isProcessingRef.current ||
+          video.readyState < 2 ||
+          video.videoWidth <= 0
+        ) {
+          return;
+        }
 
         try {
           isProcessingRef.current = true;
@@ -877,6 +912,8 @@ export default function VideoCanvasFeed({
                   <option value="/videos/blinking_10.mp4">Subject 10</option>
                   <option value="/videos/blinking_11.mp4">Subject 11</option>
                   <option value="/videos/blinking_12.mp4">Subject 12</option>
+                  <option value="/videos/blinking_13.mp4">Subject 13 (Low Light)</option>
+                  <option value="/videos/blinking_14.mp4">Subject 14 (Bright Glare)</option>
                 </select>
                 <button onClick={restartVideo} className="btn-secondary" style={{ padding: '4px 8px' }} title="Ulangi Video">
                   <RotateCcw size={12} />

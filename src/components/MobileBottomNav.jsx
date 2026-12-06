@@ -174,7 +174,7 @@ export default function MobileBottomNav({
 
                   {inputMode === 'sample' && (
                     <div className="sheet-subgroup">
-                      <span className="sheet-group-label">Pilih Klip Sampel Dataset (13 Video)</span>
+                      <span className="sheet-group-label">Pilih Klip Sampel Dataset (15 Video)</span>
                       <div className="sheet-select-wrapper">
                         <select
                           value={sampleVideo}
@@ -194,6 +194,8 @@ export default function MobileBottomNav({
                           <option value="/videos/blinking_10.mp4">blinking_10.mp4 (Subject 10)</option>
                           <option value="/videos/blinking_11.mp4">blinking_11.mp4 (Subject 11)</option>
                           <option value="/videos/blinking_12.mp4">blinking_12.mp4 (Subject 12)</option>
+                          <option value="/videos/blinking_13.mp4">blinking_13.mp4 (Subject 13 - Low Light)</option>
+                          <option value="/videos/blinking_14.mp4">blinking_14.mp4 (Subject 14 - Bright Glare)</option>
                         </select>
                         <ChevronRight size={14} className="select-arrow-icon" />
                       </div>
@@ -257,7 +259,7 @@ export default function MobileBottomNav({
                     <button
                       type="button"
                       onClick={() => onAdjustThreshold(threshold > 0.25 ? -0.06 : 0.06, true)}
-                      className={`sheet-action-card ${threshold <= 0.24 ? 'active' : ''}`}
+                      className={`sheet-action-card ${threshold <= 0.24 && threshold > 0.195 ? 'active' : ''}`}
                     >
                       <div className="sheet-card-left">
                         <div className="sheet-icon-pill tint-cyan">
@@ -268,7 +270,28 @@ export default function MobileBottomNav({
                           <span className="sheet-card-desc">Threshold dioptimalkan untuk bingkai lensa (0.210)</span>
                         </div>
                       </div>
-                      <div className={`sheet-toggle-switch ${threshold <= 0.24 ? 'on' : 'off'}`}>
+                      <div className={`sheet-toggle-switch ${threshold <= 0.24 && threshold > 0.195 ? 'on' : 'off'}`}>
+                        <div className="switch-thumb" />
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onAdjustThreshold(Math.abs(threshold - 0.19) < 0.005 ? 0.22 : 0.19, 'set')
+                      }
+                      className={`sheet-action-card ${threshold <= 0.195 ? 'active' : ''}`}
+                    >
+                      <div className="sheet-card-left">
+                        <div className="sheet-icon-pill tint-cyan">
+                          <Eye size={18} />
+                        </div>
+                        <div className="sheet-card-text">
+                          <span className="sheet-card-title">Mode Mata Sipit (0.190)</span>
+                          <span className="sheet-card-desc">Kurangi sensitivitas agar menyipit tidak terhitung kedipan</span>
+                        </div>
+                      </div>
+                      <div className={`sheet-toggle-switch ${threshold <= 0.195 ? 'on' : 'off'}`}>
                         <div className="switch-thumb" />
                       </div>
                     </button>

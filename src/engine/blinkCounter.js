@@ -12,7 +12,7 @@ export const FRAME_COUNTING_DEFAULTS = {
   minClosedFrames: 2,
   maxClosedFrames: 15,
   refractoryPeriodMs: 180,
-  fullClosureFactor: 0.82, // EAR must dip <= 82% of threshold (e.g. <= 0.180 for THR 0.220) to confirm full eye closure
+  fullClosureFactor: 0.80, // EAR must dip <= 80% of threshold (e.g. <= 0.176 for THR 0.220) to filter squints & confirm full closure
 };
 
 /**

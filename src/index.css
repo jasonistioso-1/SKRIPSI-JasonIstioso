@@ -7895,7 +7895,7 @@ body {
 
 @page {
   size: A4;
-  margin: 14mm;
+  margin: 10mm;
 }
 
 @media print {
@@ -7903,19 +7903,23 @@ body {
   body,
   #root,
   .app-container,
+  .doc-page,
   .simple-results-page,
   .res-page {
     background: #ffffff !important;
     color: #111827 !important;
     height: auto !important;
     min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
     padding: 0 !important;
     margin: 0 !important;
   }
 
   .navbar,
   .screen-only-results,
-  .mobile-bottom-navbar {
+  .mobile-bottom-navbar,
+  .minute-alert-backdrop {
     display: none !important;
   }
 
@@ -7925,7 +7929,7 @@ body {
     font-family: 'Plus Jakarta Sans', 'Inter', Arial, sans-serif;
     color: #111827;
     font-size: 11px;
-    line-height: 1.5;
+    line-height: 1.45;
   }
 
   .pdf-letterhead {
@@ -8018,7 +8022,7 @@ body {
   }
 
   .pdf-section {
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     break-inside: avoid;
   }
 
@@ -8074,8 +8078,8 @@ body {
   }
 
   .pdf-footer {
-    margin-top: 22px;
-    padding-top: 10px;
+    margin-top: 12px;
+    padding-top: 8px;
     border-top: 1px solid #cbd5e1;
     display: flex;
     justify-content: space-between;
@@ -8884,11 +8888,13 @@ body {
   grid-template-columns: 1fr minmax(290px, 430px);
   gap: 20px;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 920px) {
   .doc-identity-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -8897,6 +8903,8 @@ body {
   border-radius: 12px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.02);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .doc-info-table {
@@ -8955,6 +8963,29 @@ body {
   justify-content: center;
   align-items: center;
   padding: 6px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .doc-info-table th,
+  .doc-info-table td {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    word-break: break-word;
+  }
+
+  .doc-info-table th {
+    width: 112px;
+  }
+
+  .doc-namecard-slot > * {
+    max-width: 100%;
+    transform: scale(0.92);
+    transform-origin: center center;
+  }
 }
 
 .doc-verdict-banner {
