@@ -153,16 +153,15 @@ class FloatingBlinkWidget {
         }
         .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
         .badge {
-          display: inline-flex; align-items: center; gap: 5px;
+          display: inline-flex; align-items: center;
           font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
-          padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+          padding: 2px 7px; border-radius: 6px; white-space: nowrap;
           background: rgba(56,189,248,0.14); color: #38bdf8;
           border: 1px solid rgba(56,189,248,0.3);
         }
         .badge.normal { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.35); }
         .badge.warning { background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
         .badge.critical { background: rgba(244,63,94,0.2); color: #fb7185; border-color: rgba(244,63,94,0.45); }
-        .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .focus-btn {
           background: rgba(255,255,255,0.08); color: #e4e4e7;
           border: 1px solid rgba(255,255,255,0.12);
@@ -186,7 +185,7 @@ class FloatingBlinkWidget {
         .meta { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #a1a1aa; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 5px; font-variant-numeric: tabular-nums; }
       </style>
       <div class="top">
-        <span id="fw-badge" class="badge"><span class="dot"></span><span id="fw-status">MEMANTAU</span></span>
+        <span id="fw-badge" class="badge"><span id="fw-status">MEMANTAU</span></span>
         <button id="fw-focus" class="focus-btn" type="button">Buka Studio</button>
       </div>
       <div class="main">
@@ -279,7 +278,7 @@ class FloatingBlinkWidget {
     ctx.fillStyle = accent;
     const stText =
       severity === 'critical' ? 'KRITIS (<10/MNT)' : severity === 'warning' ? 'PERINGATAN (<15)' : severity === 'normal' ? 'NORMAL' : 'MEMANTAU';
-    ctx.fillText(`● ${stText}`, 16, 28);
+    ctx.fillText(stText, 16, 28);
 
     // Eye status indicator
     ctx.strokeStyle = isBlinking ? '#fb7185' : '#38bdf8';

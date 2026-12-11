@@ -163,8 +163,7 @@ export default function Navbar({
                 <div className="popover-row-head">
                   <span className="popover-label">Threshold EAR</span>
                   <span className="popover-fps">
-                    <span className={`live-dot ${isReady ? 'ready' : ''}`} />
-                    {fps} FPS
+                    {isReady ? `${fps} FPS` : 'Memuat...'}
                   </span>
                 </div>
                 <div className="tuner-stepper popover-stepper">

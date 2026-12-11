@@ -356,13 +356,12 @@ export default function VideoCanvasFeed({
     onRegisterFileUpload?.(handleFileUpload);
   }, [onRegisterTogglePip, onRegisterFileUpload]);
 
-  // Draw Elegant Vector Eye Contours (Zero Slop)
-  const drawEyeContourAndPoints = (ctx, landmarks, indices, strokeColor, fillColor, w, h, isMirrored) => {
+  // Draw Clean Vector Eye Contour (no dot markers)
+  const drawEyeContourAndPoints = (ctx, landmarks, indices, strokeColor, _fillColor, w, h, isMirrored) => {
     if (!indices || indices.length === 0) return;
 
-    // 1. Draw smooth vector polygon contour
     ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.05;
     ctx.beginPath();
     indices.forEach((idx, i) => {
       const lm = landmarks[idx];
@@ -374,18 +373,6 @@ export default function VideoCanvasFeed({
     });
     ctx.closePath();
     ctx.stroke();
-
-    // 2. Draw subtle node vertices
-    ctx.fillStyle = fillColor;
-    indices.forEach(idx => {
-      const lm = landmarks[idx];
-      if (!lm) return;
-      const x = isMirrored ? (1 - lm.x) * w : lm.x * w;
-      const y = lm.y * h;
-      ctx.beginPath();
-      ctx.arc(x, y, 1.5, 0, 2 * Math.PI);
-      ctx.fill();
-    });
   };
 
   // Draw Vertical and Horizontal EAR Measurement Chords
@@ -575,16 +562,11 @@ export default function VideoCanvasFeed({
             }
           }
 
-          // MediaPipe Eye Landmarks & EAR Chords
+          // Subtle clean eye contour without dots or crosshairs
           if (showLandmarksRef.current) {
-            const contourStroke = isBlink ? 'rgba(244, 63, 94, 0.9)' : 'rgba(56, 189, 248, 0.85)';
-            const nodeFill = isBlink ? '#fb7185' : '#38bdf8';
-
-            drawEyeContourAndPoints(ctx, landmarks, RIGHT_EYE_LANDMARKS, contourStroke, nodeFill, w, h, isMirrored);
-            drawEyeContourAndPoints(ctx, landmarks, LEFT_EYE_LANDMARKS, contourStroke, nodeFill, w, h, isMirrored);
-
-            drawEarMeasurementLines(ctx, landmarks, RIGHT_EYE_EAR_INDICES, w, h, isMirrored, isBlink);
-            drawEarMeasurementLines(ctx, landmarks, LEFT_EYE_EAR_INDICES, w, h, isMirrored, isBlink);
+            const contourStroke = isBlink ? 'rgba(244, 63, 94, 0.72)' : 'rgba(56, 189, 248, 0.45)';
+            drawEyeContourAndPoints(ctx, landmarks, RIGHT_EYE_LANDMARKS, contourStroke, null, w, h, isMirrored);
+            drawEyeContourAndPoints(ctx, landmarks, LEFT_EYE_LANDMARKS, contourStroke, null, w, h, isMirrored);
           }
         }
 
@@ -830,8 +812,8 @@ export default function VideoCanvasFeed({
       {/* Card Header & Input Mode Switcher */}
       <div className="feed-header">
         <div className="feed-title-group">
-          <Eye size={16} />
-          <span className="feed-title">Visual Input & Eye Contour Tracking</span>
+          <Eye size={15} />
+          <span className="feed-title">Input Kamera</span>
         </div>
 
         {!isSimpleView && (
@@ -841,18 +823,18 @@ export default function VideoCanvasFeed({
               className={`tab-btn ${inputMode === 'sample' ? 'active' : ''}`}
             >
               <Video size={12} />
-              <span>Sample Video</span>
+              <span>Sampel</span>
             </button>
             <button
               onClick={() => setInputMode('webcam')}
               className={`tab-btn ${inputMode === 'webcam' ? 'active' : ''}`}
             >
               <Camera size={12} />
-              <span>Live Webcam</span>
+              <span>Webcam</span>
             </button>
             <label className={`tab-btn ${inputMode === 'upload' ? 'active' : ''}`} style={{ cursor: 'pointer' }}>
               <Upload size={12} />
-              <span>Upload Video</span>
+              <span>Unggah</span>
               <input
                 type="file"
                 accept="video/mp4,video/webm"
@@ -864,9 +846,9 @@ export default function VideoCanvasFeed({
         )}
       </div>
 
-      {/* Status Toolbar (Visible on Desktop & Mobile) */}
-      <div className="feed-overlay-toolbar">
-        <div className="feed-status-pills">
+      {/* Video & Canvas Frame Area */}
+      <div className="video-stage">
+        <div className="feed-status-pills stage-top-left">
           {isTooClose && !errorMessage && faceStatus === 'ready' && (
             <span
               className="overlay-detect-pill status-too_close"
@@ -885,7 +867,7 @@ export default function VideoCanvasFeed({
                 : faceStatus === 'ready'
                   ? 'Wajah Terdeteksi'
                   : faceStatus === 'low_light'
-                    ? 'Cahaya Terlalu Gelap'
+                    ? 'Cahaya Kurang'
                     : faceStatus === 'no_face'
                       ? 'Wajah Tidak Terlihat'
                       : isReady
@@ -894,10 +876,6 @@ export default function VideoCanvasFeed({
             </span>
           </span>
         </div>
-      </div>
-
-      {/* Video & Canvas Frame Area */}
-      <div className="video-stage">
         <video
           ref={videoRef}
           playsInline
@@ -938,14 +916,12 @@ export default function VideoCanvasFeed({
             color: '#fbbf24',
             display: 'flex',
             alignItems: 'center',
-            gap: '10px',
-            fontSize: '0.85rem',
+            gap: '8px',
+            fontSize: '0.84rem',
             fontWeight: 600,
             zIndex: 30,
-            boxShadow: '0 8px 30px rgba(0,0,0,0.7)',
           }}>
-            <div className="pulse-dot" style={{ backgroundColor: '#f59e0b' }} />
-            <span>Calibrating: Look straight at camera with eyes naturally open... ({calibrateCountdown}s)</span>
+            <span>Kalibrasi: Tatap kamera secara alami ({calibrateCountdown}d)</span>
           </div>
         )}
 

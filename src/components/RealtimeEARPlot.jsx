@@ -93,31 +93,16 @@ export default function RealtimeEARPlot({
       ctx.fillText(level.toFixed(2), paddingLeft - 8, y + 3);
     });
 
-    // Draw Threshold Line (Clean Dashed Red)
+    // Draw Threshold Line (Clean Dashed Red without overlapping canvas box)
     const thresholdY = earToY(threshold);
-    ctx.strokeStyle = '#f43f5e';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.72)';
+    ctx.lineWidth = 1.1;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(paddingLeft, thresholdY);
     ctx.lineTo(width - paddingRight, thresholdY);
     ctx.stroke();
-
-    // Threshold Badge anchored on left side so live right-edge samples never overlap it
-    const thrLabel = `THR ${threshold.toFixed(3)}`;
-    ctx.font = '600 10px Inter, system-ui, sans-serif';
-    const thrW = ctx.measureText(thrLabel).width + 10;
-    const thrX = paddingLeft + 6;
-    const thrY = Math.max(paddingTop + 2, thresholdY - 19);
-    ctx.fillStyle = 'rgba(10, 12, 19, 0.88)';
-    ctx.fillRect(thrX, thrY, thrW, 15);
-    ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
-    ctx.lineWidth = 1;
     ctx.setLineDash([]);
-    ctx.strokeRect(thrX, thrY, thrW, 15);
-    ctx.fillStyle = '#fb7185';
-    ctx.textAlign = 'left';
-    ctx.fillText(thrLabel, thrX + 5, thrY + 11);
 
     // Draw Smooth Waveform
     if (earHistory.length > 1) {
@@ -165,29 +150,17 @@ export default function RealtimeEARPlot({
       }
       ctx.stroke();
 
-      // 3. Draw refined blink markers
+      // 3. Subtle vertical tick markers on counted blinks (clean hairline, no dots)
       points.forEach((pt) => {
         if (pt.blinkDetected) {
-          ctx.strokeStyle = '#f43f5e';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+          ctx.lineWidth = 1.25;
           ctx.beginPath();
-          ctx.moveTo(pt.x, pt.y - 10);
+          ctx.moveTo(pt.x, pt.y - 12);
           ctx.lineTo(pt.x, pt.y + 4);
           ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 3, 0, 2 * Math.PI);
-          ctx.fill();
         }
       });
-
-      // 4. Latest data point marker
-      const lastPoint = points[points.length - 1];
-      ctx.fillStyle = isBlinking ? '#fb7185' : '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(lastPoint.x, lastPoint.y, 3.5, 0, 2 * Math.PI);
-      ctx.fill();
     } else {
       // Clear standby baseline indicator when waiting for camera/video stream
       const baseY = earToY(0.28);
@@ -210,11 +183,14 @@ export default function RealtimeEARPlot({
     <div className="glass-card plot-card">
       <div className="feed-header">
         <div className="feed-title-group">
-          <Activity size={16} />
+          <Activity size={15} />
           <span className="feed-title">Grafik EAR Real-Time</span>
         </div>
-        <div className={`gauge-status-pill ${isSessionPaused ? 'paused' : isBlinking ? 'blink' : 'open'}`}>
-          {isSessionPaused ? 'PAUSED' : isBlinking ? 'KEDIPAN' : 'NORMAL'}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span className="gauge-tag-dim">THR {threshold.toFixed(3)}</span>
+          <div className={`gauge-status-pill ${isSessionPaused ? 'paused' : isBlinking ? 'blink' : 'open'}`}>
+            {isSessionPaused ? 'PAUSED' : isBlinking ? 'KEDIPAN' : 'NORMAL'}
+          </div>
         </div>
       </div>
 
@@ -259,7 +235,7 @@ export default function RealtimeEARPlot({
             <span className="gauge-num">
               {String(currentCycleSeconds).padStart(2, '0')}s
             </span>
-            <span className="gauge-unit-text">/ 60s ({timeFormatted})</span>
+            <span className="gauge-unit-text">/ 60s</span>
           </div>
         </div>
 

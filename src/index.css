@@ -591,13 +591,24 @@ body {
   justify-content: flex-end;
 }
 
+.feed-status-pills.stage-top-left {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 15;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
 .overlay-detect-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.12);
+  border-radius: 7px;
+  background: rgba(9, 13, 24, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(148, 163, 184, 0.25);
   color: #cbd5e1;
   font-size: 0.7rem;
@@ -639,6 +650,15 @@ body {
   gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.feed-status-pills.stage-top-left {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 15;
+  justify-content: flex-start;
+  pointer-events: none;
 }
 
 .overlay-detect-pill {
@@ -832,7 +852,6 @@ body {
 .gauge-box.blink-active {
   background: rgba(244, 63, 94, 0.08);
   border-color: rgba(244, 63, 94, 0.35);
-  box-shadow: 0 0 14px rgba(244, 63, 94, 0.15);
 }
 
 .gauge-header-row {
@@ -858,7 +877,7 @@ body {
 .gauge-value-row {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 6px;
   min-width: 0;
 }
@@ -922,10 +941,9 @@ body {
 }
 
 .gauge-status-pill.blink {
-  background: rgba(244, 63, 94, 0.2);
+  background: rgba(244, 63, 94, 0.18);
   color: #fb7185;
-  border: 1px solid rgba(244, 63, 94, 0.45);
-  box-shadow: 0 0 8px rgba(244, 63, 94, 0.25);
+  border: 1px solid rgba(244, 63, 94, 0.42);
 }
 
 /* Parameters Panel */
@@ -6167,12 +6185,11 @@ body {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
   background: #ffffff;
-  border: 2px solid #09090b;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+  border: 1px solid #09090b;
 }
 
 .clinical-spectrum-ticks {

@@ -701,16 +701,15 @@ export default function App() {
               <span>Back to Showcase</span>
             </button>
             <div className="simple-telemetry-meta">
-              <span className="live-dot ready" />
               <span className="simple-meta-title">Eye Blink Detection System</span>
-              <span className="simple-meta-divider">•</span>
+              <span className="simple-meta-divider">/</span>
               <span className="simple-meta-sub">
-                Jason Istioso&apos;s Clinic • Menit #{currentMinuteNumber} ({currentCycleSeconds}s/60s)
+                Menit #{currentMinuteNumber} ({currentCycleSeconds}s / 60s)
               </span>
               {username && (
                 <>
-                  <span className="simple-meta-divider">•</span>
-                  <span className="simple-meta-operator" title="Current Operator Profile">
+                  <span className="simple-meta-divider">/</span>
+                  <span className="simple-meta-operator" title="Profil Pengguna">
                     <User size={12} className="inline mr-1 text-crimson" />
                     <span>{username}</span>
                   </span>
@@ -951,7 +950,7 @@ export default function App() {
                           {latestLog ? `${latestLog.blinksInMinute} kedipan` : `${currentCycleSeconds}s / 60s`}
                         </strong>
                         <span className="cm-sub">
-                          {latestLog ? `Menit #${latestLog.minuteNumber} • ${latestLog.status}` : `${currentCycleBlinks}/15 kedipan`}
+                          {latestLog ? `Menit #${latestLog.minuteNumber} (${latestLog.status})` : `${currentCycleBlinks}/15 kedipan`}
                         </span>
                       </div>
                     </div>
