@@ -48,8 +48,8 @@ class FloatingBlinkWidget {
     if (typeof window !== 'undefined' && 'documentPictureInPicture' in window) {
       try {
         const pipWin = await window.documentPictureInPicture.requestWindow({
-          width: 272,
-          height: 118,
+          width: 300,
+          height: 126,
           disallowReturnToOpener: false,
         });
         this.pipWindow = pipWin;
@@ -141,20 +141,21 @@ class FloatingBlinkWidget {
         body {
           background: #09090b;
           color: #f4f4f5;
+          width: 100%;
           height: 100vh;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          padding: 10px 12px;
+          padding: 8px 10px;
           overflow: hidden;
           user-select: none;
           border-top: 2px solid #38bdf8;
         }
-        .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
         .badge {
           display: inline-flex; align-items: center; gap: 5px;
-          font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
-          padding: 2px 7px; border-radius: 999px;
+          font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
+          padding: 2px 7px; border-radius: 999px; white-space: nowrap;
           background: rgba(56,189,248,0.14); color: #38bdf8;
           border: 1px solid rgba(56,189,248,0.3);
         }

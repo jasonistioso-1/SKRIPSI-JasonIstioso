@@ -10,7 +10,8 @@
 
 export const FRAME_COUNTING_DEFAULTS = {
   minClosedFrames: 2,
-  maxClosedFrames: 15,
+  maxClosedFrames: 45, // Mendukung webcam 30-60 FPS serta kedipan alami/lambat hingga ~1.2 detik
+  maxBlinkDurationMs: 1200, // >1.2 detik dianggap menunduk/mengetik/memejam lama, bukan kedipan
   refractoryPeriodMs: 180,
   fullClosureFactor: 0.80, // EAR must dip <= 80% of threshold (e.g. <= 0.176 for THR 0.220) to filter squints & confirm full closure
 };
@@ -23,6 +24,8 @@ export function validateBlinkFrameCounting({
   closedFrames,
   minClosedFrames = FRAME_COUNTING_DEFAULTS.minClosedFrames,
   maxClosedFrames = FRAME_COUNTING_DEFAULTS.maxClosedFrames,
+  blinkDurationMs = null,
+  maxBlinkDurationMs = FRAME_COUNTING_DEFAULTS.maxBlinkDurationMs,
   now = Date.now(),
   lastBlinkTime = 0,
   refractoryPeriodMs = FRAME_COUNTING_DEFAULTS.refractoryPeriodMs,
@@ -30,16 +33,25 @@ export function validateBlinkFrameCounting({
   fullClosureThreshold = null,
   bothEyesClosed = true,
 }) {
-  const withinDurationWindow = closedFrames >= minClosedFrames && closedFrames <= maxClosedFrames;
-  const cooldownPassed = now - lastBlinkTime > refractoryPeriodMs;
   const reachedFullClosure =
     minBlinkEar === null || fullClosureThreshold === null
       ? true
       : minBlinkEar <= fullClosureThreshold;
+  const hasTimedDuration = typeof blinkDurationMs === 'number' && blinkDurationMs > 0;
+  const withinMinFrames =
+    closedFrames >= minClosedFrames ||
+    (closedFrames === 1 && hasTimedDuration && blinkDurationMs >= 55 && reachedFullClosure);
+  const withinMaxDuration = hasTimedDuration
+    ? blinkDurationMs <= maxBlinkDurationMs
+    : closedFrames <= maxClosedFrames;
+  const withinDurationWindow = withinMinFrames && withinMaxDuration;
+  const cooldownPassed = now - lastBlinkTime > refractoryPeriodMs;
 
   return {
     isValidBlink: withinDurationWindow && cooldownPassed && reachedFullClosure && bothEyesClosed,
-    isProlongedClosure: closedFrames > maxClosedFrames,
+    isProlongedClosure: hasTimedDuration
+      ? blinkDurationMs > maxBlinkDurationMs
+      : closedFrames > maxClosedFrames,
     reachedFullClosure,
   };
 }

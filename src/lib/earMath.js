@@ -61,13 +61,15 @@ export class BlinkTracker {
     // Default threshold for users with glasses / Asian eye contour is ~0.21 - 0.24
     this.earThreshold = options.earThreshold ?? 0.225;
     this.consecFrames = options.consecFrames ?? FRAME_COUNTING_DEFAULTS.minClosedFrames;
-    this.maxClosedFrames = options.maxClosedFrames ?? FRAME_COUNTING_DEFAULTS.maxClosedFrames; // >15 frames (~500ms at 30 FPS) = looking down/typing, not blink
+    this.maxClosedFrames = options.maxClosedFrames ?? FRAME_COUNTING_DEFAULTS.maxClosedFrames;
+    this.maxBlinkDurationMs = options.maxBlinkDurationMs ?? FRAME_COUNTING_DEFAULTS.maxBlinkDurationMs;
     
     this.blinkCounter = 0;
     this.frameCounter = 0;
     this.isBlinking = false;
     this.lastBlinkTime = 0;
     this.blinkStartTime = 0;
+    this.prevFrameTime = 0;
     this.minBlinkEar = Infinity;
     this.bothEyesClosedInEpisode = true;
     this.refractoryPeriodMs = FRAME_COUNTING_DEFAULTS.refractoryPeriodMs; // Minimum 180ms cooldown to prevent multi-count stutter
@@ -132,6 +134,7 @@ export class BlinkTracker {
     this.isBlinking = false;
     this.lastBlinkTime = 0;
     this.blinkStartTime = 0;
+    this.prevFrameTime = 0;
     this.minBlinkEar = Infinity;
     this.bothEyesClosedInEpisode = true;
     this.smoothedEar = null;
@@ -152,6 +155,8 @@ export class BlinkTracker {
    */
   processFrame(rawEar, leftEar = rawEar, rightEar = rawEar, frameIndex = 0) {
     const now = Date.now();
+    const frameIntervalMs = this.prevFrameTime > 0 ? Math.max(16, now - this.prevFrameTime) : 33;
+    this.prevFrameTime = now;
 
     // 1. Anti-jitter Exponential Moving Average (EMA) smoothing
     if (this.smoothedEar === null) {
@@ -183,7 +188,11 @@ export class BlinkTracker {
       } else {
         this.minBlinkEar = Math.min(this.minBlinkEar, ear);
       }
-      if (Math.max(leftEar, rightEar) <= this.earThreshold * 1.12) {
+      // Allow slight glare asymmetry on glasses while still preventing single-eye winks
+      if (
+        Math.max(leftEar, rightEar) <= this.earThreshold * 1.28 ||
+        this.minBlinkEar <= fullClosureThreshold * 0.85
+      ) {
         this.bothEyesClosedInEpisode = true;
       }
       this.frameCounter += 1;
@@ -191,10 +200,18 @@ export class BlinkTracker {
       this.isBlinking = this.minBlinkEar <= fullClosureThreshold;
     } else {
       // Check Modifikasi Frame Counting temporal rules + full-closure peak confirmation
+      const elapsedEpisodeMs =
+        this.frameCounter === 1
+          ? frameIntervalMs
+          : this.blinkStartTime
+            ? Math.max(frameIntervalMs, now - this.blinkStartTime)
+            : null;
       const { isValidBlink } = validateBlinkFrameCounting({
         closedFrames: this.frameCounter,
         minClosedFrames: this.consecFrames,
         maxClosedFrames: this.maxClosedFrames,
+        blinkDurationMs: elapsedEpisodeMs,
+        maxBlinkDurationMs: this.maxBlinkDurationMs,
         now,
         lastBlinkTime: this.lastBlinkTime,
         refractoryPeriodMs: this.refractoryPeriodMs,
