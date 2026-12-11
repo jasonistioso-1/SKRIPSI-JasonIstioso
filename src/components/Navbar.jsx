@@ -6,15 +6,13 @@ import {
   Glasses,
   Plus,
   Minus,
-  Home,
+  Eye,
   LayoutDashboard,
   User,
   FileBarChart2,
   Pause,
   Play,
   SlidersHorizontal,
-  Eye,
-  Scan,
   FlipHorizontal,
   PictureInPicture2,
   Lock,
@@ -50,6 +48,7 @@ export default function Navbar({
   mirrorCamera = true,
   onToggleMirror,
   inputMode = 'webcam',
+  isPipActive = false,
   onTogglePip,
   soundEnabled = true,
   onToggleSound,
@@ -88,15 +87,6 @@ export default function Navbar({
         <div className="nav-view-switcher">
           <button
             type="button"
-            onClick={() => onViewChange?.('landing')}
-            className={`view-tab-btn ${currentView === 'landing' ? 'active' : ''}`}
-          >
-            <Home size={13} />
-            <span>Home</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => onViewChange?.('studio')}
             className={`view-tab-btn ${currentView === 'studio' ? 'active' : ''}`}
           >
@@ -131,17 +121,29 @@ export default function Navbar({
 
         <div className="nav-actions">
         {currentView === 'studio' && (
-          <button
-            type="button"
-            onClick={onStartCalibration}
-            disabled={isCalibrating}
-            className={`nav-btn-accent ${isCalibrating ? 'calibrating' : ''}`}
-          >
-            <Crosshair size={13} />
-            <span>
-              {isCalibrating ? `${calibrateCountdown}s...` : 'Kalibrasi'}
-            </span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onTogglePip}
+              className={`nav-btn ${isPipActive ? 'nav-btn-accent' : ''}`}
+              title="Buka counter kedipan kecil mengambang di pojok layar saat diminimize"
+            >
+              <PictureInPicture2 size={13} />
+              <span>{isPipActive ? 'Tutup Mini' : 'Mini Counter'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onStartCalibration}
+              disabled={isCalibrating}
+              className={`nav-btn-accent ${isCalibrating ? 'calibrating' : ''}`}
+            >
+              <Crosshair size={13} />
+              <span>
+                {isCalibrating ? `${calibrateCountdown}s...` : 'Kalibrasi'}
+              </span>
+            </button>
+          </>
         )}
 
         {/* Single Settings Menu for Everything Else */}
@@ -207,42 +209,6 @@ export default function Navbar({
               {currentView === 'studio' && (
                 <>
                   <div className="popover-divider" />
-
-              <button
-                type="button"
-                onClick={onToggleSound}
-                className={`popover-item-btn ${soundEnabled ? 'active' : ''}`}
-              >
-                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                <span>Suara Peringatan ({soundEnabled ? 'Aktif' : 'Mute'})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onTestSound?.()}
-                className="popover-item-btn"
-              >
-                <BellRing size={14} />
-                <span>Test Suara</span>
-              </button>
-
-              <div className="popover-divider" />
-                  <button
-                    type="button"
-                    onClick={onToggleLandmarks}
-                    className={`popover-item-btn ${showLandmarks ? 'active' : ''}`}
-                  >
-                    <Eye size={14} />
-                    <span>Garis Landmark Mata</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onToggleHaarRoi}
-                    className={`popover-item-btn ${showHaarRoi ? 'active' : ''}`}
-                  >
-                    <Scan size={14} />
-                    <span>Kotak Haar ROI</span>
-                  </button>
                   {inputMode === 'webcam' && (
                     <button
                       type="button"
@@ -259,10 +225,10 @@ export default function Navbar({
                       onTogglePip?.();
                       setShowSettings(false);
                     }}
-                    className="popover-item-btn"
+                    className={`popover-item-btn ${isPipActive ? 'active' : ''}`}
                   >
                     <PictureInPicture2 size={14} />
-                    <span>Mode Mengambang (PiP)</span>
+                    <span>{isPipActive ? 'Tutup Mini Counter' : 'Mini Counter Mengambang'}</span>
                   </button>
                 </>
               )}

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Camera, Video, Upload, Play, Pause, RotateCcw, Eye, FlipHorizontal, AlertCircle, Scan, Maximize2, Minimize2, PictureInPicture2 } from 'lucide-react';
+import { Camera, Video, Upload, Play, Pause, RotateCcw, Eye, FlipHorizontal, AlertCircle, Maximize2, Minimize2, PictureInPicture2 } from 'lucide-react';
 import {
   RIGHT_EYE_LANDMARKS,
   LEFT_EYE_LANDMARKS,
@@ -43,8 +43,11 @@ export default function VideoCanvasFeed({
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const bgCanvasRef = useRef(null);
+  const imageCaptureRef = useRef(null);
   const animFrameRef = useRef(null);
   const isProcessingRef = useRef(false);
+  const processingStartRef = useRef(0);
   const latestDataRef = useRef(null);
   const currentEarRef = useRef(0.280);
 
@@ -252,6 +255,7 @@ export default function VideoCanvasFeed({
 
   // Clean up media streams
   const stopWebcamStream = useCallback(() => {
+    imageCaptureRef.current = null;
     if (videoRef.current && videoRef.current.srcObject) {
       const tracks = videoRef.current.srcObject.getTracks();
       tracks.forEach(track => track.stop());
@@ -272,6 +276,15 @@ export default function VideoCanvasFeed({
         },
         audio: false,
       });
+
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack && typeof window !== 'undefined' && typeof window.ImageCapture === 'function') {
+        try {
+          imageCaptureRef.current = new window.ImageCapture(videoTrack);
+        } catch {
+          imageCaptureRef.current = null;
+        }
+      }
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -418,8 +431,9 @@ export default function VideoCanvasFeed({
         const canvas = canvasRef.current;
         if (!canvas || !video) return;
 
-        const w = canvas.width;
-        const h = canvas.height;
+        const activeCanvas = document.hidden && bgCanvasRef.current ? bgCanvasRef.current : canvas;
+        const w = activeCanvas.width || canvas.width || 640;
+        const h = activeCanvas.height || canvas.height || 360;
 
         if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
           const landmarks = results.multiFaceLandmarks[0];
@@ -430,8 +444,11 @@ export default function VideoCanvasFeed({
           const avgEar = (rightEar + leftEar) / 2.0;
           currentEarRef.current = avgEar;
 
-          // 2. Update Tracker
-          const frameIndex = video.currentTime ? Math.floor(video.currentTime * 30) : 0;
+          // 2. Update Tracker (wall-clock frame index works smoothly even when minimized)
+          const frameIndex =
+            inputMode === 'webcam' || !video.currentTime
+              ? Math.floor(performance.now() / 33.33)
+              : Math.floor(video.currentTime * 30);
           const res = tracker.processFrame(avgEar, leftEar, rightEar, frameIndex);
 
           if (res.blinkDetected) {
@@ -571,6 +588,11 @@ export default function VideoCanvasFeed({
           }
         }
 
+        // Reset stuck processing lock if a previous frame timed out during tab/window switch
+        if (isProcessingRef.current && Date.now() - processingStartRef.current > 1500) {
+          isProcessingRef.current = false;
+        }
+
         // Send frame to FaceMesh detector if ready, not paused, and video dimensions are valid
         if (
           faceMesh &&
@@ -583,6 +605,7 @@ export default function VideoCanvasFeed({
           video.videoHeight > 0
         ) {
           try {
+            processingStartRef.current = Date.now();
             isProcessingRef.current = true;
             await faceMesh.send({ image: video });
           } catch {
@@ -596,7 +619,25 @@ export default function VideoCanvasFeed({
       }
     };
 
-    // Background Web Worker to defeat browser background tab throttling
+    // Keep Screen Wake Lock active where supported
+    let wakeLockSentinel = null;
+    const acquireWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator && !document.hidden && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch {
+        // Ignore unsupported / permission errors
+      }
+    };
+    acquireWakeLock();
+
+    // Background Web Worker (~20 FPS off-thread timer) + ImageCapture hardware grabFrame fallback
+    // Keeps blink detection running even when window is minimized or in another app on desktop
+    let workerUrl = null;
     try {
       const workerCode = `
         let timer = null;
@@ -605,7 +646,7 @@ export default function VideoCanvasFeed({
             if (!timer) {
               timer = setInterval(function() {
                 self.postMessage('tick');
-              }, 45); // ~22 FPS background loop
+              }, 50);
             }
           } else if (e.data === 'stop') {
             if (timer) {
@@ -616,7 +657,8 @@ export default function VideoCanvasFeed({
         };
       `;
       const blob = new Blob([workerCode], { type: 'application/javascript' });
-      const worker = new Worker(URL.createObjectURL(blob));
+      workerUrl = URL.createObjectURL(blob);
+      const worker = new Worker(workerUrl);
       bgWorkerRef.current = worker;
 
       worker.onmessage = async () => {
@@ -624,20 +666,83 @@ export default function VideoCanvasFeed({
         const video = videoRef.current;
         if (
           !video ||
-          video.paused ||
           propIsPaused ||
           !faceMesh ||
-          !isReady ||
-          isProcessingRef.current ||
-          video.readyState < 2 ||
-          video.videoWidth <= 0
+          !isReady
         ) {
           return;
         }
 
+        if (isProcessingRef.current) {
+          if (Date.now() - processingStartRef.current < 1500) {
+            return;
+          }
+          isProcessingRef.current = false;
+        }
+
+        if (!bgCanvasRef.current) {
+          bgCanvasRef.current = document.createElement('canvas');
+        }
+        const bgCanvas = bgCanvasRef.current;
+        const bgCtx = bgCanvas.getContext('2d');
+        if (!bgCtx) return;
+
+        let captured = false;
+        // Prefer ImageCapture.grabFrame() in webcam mode because Chromium stops painting <video> when minimized
+        if (inputMode === 'webcam' && imageCaptureRef.current) {
+          try {
+            const bitmap = await imageCaptureRef.current.grabFrame();
+            const maxDim = 640;
+            let bw = bitmap.width || 640;
+            let bh = bitmap.height || 360;
+            if (bw > maxDim) {
+              bh = Math.round((bh * maxDim) / bw);
+              bw = maxDim;
+            }
+            if (bgCanvas.width !== bw || bgCanvas.height !== bh) {
+              bgCanvas.width = bw;
+              bgCanvas.height = bh;
+            }
+            bgCtx.drawImage(bitmap, 0, 0, bw, bh);
+            bitmap.close?.();
+            captured = true;
+          } catch {
+            // Fall through to video draw fallback
+          }
+        }
+
+        if (!captured && !video.paused && video.readyState >= 2 && video.videoWidth > 0) {
+          const maxDim = 640;
+          let vw = video.videoWidth;
+          let vh = video.videoHeight;
+          if (vw > maxDim) {
+            vh = Math.round((vh * maxDim) / vw);
+            vw = maxDim;
+          }
+          if (bgCanvas.width !== vw || bgCanvas.height !== vh) {
+            bgCanvas.width = vw;
+            bgCanvas.height = vh;
+          }
+          bgCtx.drawImage(video, 0, 0, vw, vh);
+          captured = true;
+        }
+
+        if (!captured) return;
+
         try {
+          const nowMs = Date.now();
+          if (nowMs - lastHaarXmlRunRef.current > 450) {
+            lastHaarXmlRunRef.current = nowMs;
+            const haarXmlRes = haarFaceDetector.detectFace(bgCanvas, bgCanvas.width, bgCanvas.height);
+            haarXmlBoxRef.current = haarXmlRes;
+            const activeFaceWidth = haarXmlRes?.faceBox?.width || latestDataRef.current?.rois?.face?.width || 0;
+            const distEval = distanceMonitorRef.current.evaluate(activeFaceWidth, bgCanvas.width, nowMs);
+            setIsTooClose(distEval.isTooClose);
+          }
+
+          processingStartRef.current = Date.now();
           isProcessingRef.current = true;
-          await faceMesh.send({ image: video });
+          await faceMesh.send({ image: bgCanvas });
         } catch {
           isProcessingRef.current = false;
         }
@@ -651,11 +756,16 @@ export default function VideoCanvasFeed({
         if (bgWorkerRef.current) bgWorkerRef.current.postMessage('start');
       } else {
         if (bgWorkerRef.current) bgWorkerRef.current.postMessage('stop');
+        acquireWakeLock();
         if (isMounted) {
           animFrameRef.current = requestAnimationFrame(renderLoop);
         }
       }
     };
+
+    if (document.hidden && bgWorkerRef.current) {
+      bgWorkerRef.current.postMessage('start');
+    }
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
@@ -665,10 +775,17 @@ export default function VideoCanvasFeed({
       isMounted = false;
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
       if (bgWorkerRef.current) {
         bgWorkerRef.current.postMessage('stop');
         bgWorkerRef.current.terminate();
         bgWorkerRef.current = null;
+      }
+      if (workerUrl) {
+        URL.revokeObjectURL(workerUrl);
       }
     };
   }, [faceMesh, isReady, tracker, inputMode, propIsPaused, onFrameProcessed, onBlinkTrigger]);
@@ -747,32 +864,8 @@ export default function VideoCanvasFeed({
         )}
       </div>
 
-      {/* Overlay Visibility Toolbar (Visible on Desktop & Mobile — detection stays active even when hidden) */}
+      {/* Status Toolbar (Visible on Desktop & Mobile) */}
       <div className="feed-overlay-toolbar">
-        <div className="feed-overlay-btn-group">
-          <button
-            type="button"
-            onClick={handleToggleLandmarksClick}
-            className={`overlay-toggle-btn ${showLandmarks ? 'active-eye' : ''}`}
-            title="Tampilkan / Sembunyikan garis landmark mata (deteksi tetap berjalan)"
-            id="btn-toggle-eye-landmarks"
-          >
-            <Eye size={13} />
-            <span>Tanda Mata: {showLandmarks ? 'ON' : 'OFF'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleHaarClick}
-            className={`overlay-toggle-btn ${showHaarRoi ? 'active-haar' : ''}`}
-            title="Tampilkan / Sembunyikan kotak Haar Cascade ROI (deteksi tetap berjalan)"
-            id="btn-toggle-haar-roi"
-          >
-            <Scan size={13} />
-            <span>Haar Cascade: {showHaarRoi ? 'ON' : 'OFF'}</span>
-          </button>
-        </div>
-
         <div className="feed-status-pills">
           {isTooClose && !errorMessage && faceStatus === 'ready' && (
             <span

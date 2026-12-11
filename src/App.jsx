@@ -9,6 +9,7 @@ import WelcomeOpening from './components/WelcomeOpening';
 import MobileBottomNav from './components/MobileBottomNav';
 import { BlinkTracker } from './lib/earMath';
 import { audioFeedback } from './lib/audioFeedback';
+import { floatingWidget } from './lib/floatingWidget';
 import { BLINK_STANDARD, evaluateMinuteBlinkRate, generateHospitalClinicalReport } from './lib/clinicalAnalysis';
 import {
   ArrowLeft,
@@ -288,7 +289,67 @@ export default function App() {
     initFaceMesh();
   }, []);
 
-  // 1-Minute Active Session Timer & Automatic Insufficient-Blink Alert Engine
+  // Request system notification permission gently & prevent accidental tab close while tracking
+  useEffect(() => {
+    const isTrackingView = currentView === 'studio' || currentView === 'simple';
+    if (!isTrackingView) {
+      audioFeedback.stopKeepAlive();
+      return;
+    }
+
+    audioFeedback.startKeepAlive();
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      audioFeedback.stopKeepAlive();
+    };
+  }, [currentView]);
+
+  // Helper to show OS/Browser System Notification when window is minimized/hidden
+  const sendBackgroundAlertNotification = (minuteNum, blinksInMinute, severity) => {
+    if (typeof document === 'undefined' || !document.hidden) return;
+    if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') {
+      return;
+    }
+    const title =
+      severity === 'KRITIS'
+        ? `KRITIS: Baru ${blinksInMinute} kedipan/menit!`
+        : `Peringatan Kedipan Mata (${blinksInMinute}/menit)`;
+    const options = {
+      body: `Menit ke-${minuteNum}: baru tercatat ${blinksInMinute} kedipan (standar ${BLINK_STANDARD.MIN_NORMAL}-${BLINK_STANDARD.MAX_NORMAL}/menit). Istirahatkan mata sejenak.`,
+      icon: '/icon.svg',
+      tag: 'cvs-blink-alert',
+      renotify: true,
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then((reg) => reg.showNotification(title, options))
+        .catch(() => {
+          try {
+            new Notification(title, options);
+          } catch {
+            // ignore notification failure
+          }
+        });
+    } else {
+      try {
+        new Notification(title, options);
+      } catch {
+        // ignore notification failure
+      }
+    }
+  };
+
+  // 1-Minute Active Session Timer & Automatic Insufficient-Blink Alert Engine (Web Worker driven)
   useEffect(() => {
     const isTrackingView = currentView === 'studio' || currentView === 'simple';
     if (!isTrackingView || isCalibrating) {
@@ -297,9 +358,9 @@ export default function App() {
     }
 
     lastTickRef.current = Date.now();
-    const timer = setInterval(() => {
+    const runTick = () => {
       const now = Date.now();
-      const delta = Math.min(1000, Math.max(0, now - lastTickRef.current));
+      const delta = Math.min(60000, Math.max(0, now - lastTickRef.current));
       lastTickRef.current = now;
 
       tracker.addActiveTime(delta);
@@ -313,7 +374,7 @@ export default function App() {
       setCurrentCycleSeconds(cycleSec);
       setCurrentCycleBlinks(Math.max(0, tracker.blinkCounter - minuteStartBlinkCountRef.current));
 
-      // Check if a new 1-minute cycle just completed while session is NOT paused
+      // Check if a new 1-minute cycle just completed while session is active
       if (completedMinutes > minuteLogsRef.current.length) {
         const minuteNum = minuteLogsRef.current.length + 1;
         const blinksInMinute = Math.max(0, tracker.blinkCounter - minuteStartBlinkCountRef.current);
@@ -363,9 +424,10 @@ export default function App() {
         minuteEarSamplesRef.current = [];
         setCurrentCycleBlinks(0);
 
-        // Trigger alert if unpaused and blink count < clinical standard (15/min)
+        // Trigger alert if blink count < clinical standard (15/min)
         if (evaluation.alertTriggered) {
           audioFeedback.playAlertTone();
+          sendBackgroundAlertNotification(minuteNum, blinksInMinute, evaluation.severity);
           setMinuteAlert({
             minuteNumber: minuteNum,
             blinksInMinute,
@@ -374,9 +436,25 @@ export default function App() {
           });
         }
       }
-    }, 250);
+    };
 
-    return () => clearInterval(timer);
+    let worker = null;
+    let workerUrl = null;
+    let fallbackInterval = null;
+    try {
+      const code = `setInterval(() => self.postMessage('tick'), 250);`;
+      workerUrl = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+      worker = new Worker(workerUrl);
+      worker.onmessage = runTick;
+    } catch {
+      fallbackInterval = setInterval(runTick, 250);
+    }
+
+    return () => {
+      if (worker) worker.terminate();
+      if (workerUrl) URL.revokeObjectURL(workerUrl);
+      if (fallbackInterval) clearInterval(fallbackInterval);
+    };
   }, [currentView, isCalibrating, tracker]);
 
   // Frame processed handler
@@ -450,6 +528,103 @@ export default function App() {
     [username, stats, minuteLogs, threshold, tracker]
   );
 
+  // Wire Floating Always-On-Top Mini Blink Counter Widget
+  useEffect(() => {
+    floatingWidget.onStateChange = (open) => {
+      setIsPipActive(open);
+    };
+    return () => {
+      floatingWidget.onStateChange = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    floatingWidget.update({
+      totalBlinks: stats.totalBlinks,
+      cycleBlinks: currentCycleBlinks,
+      cycleSeconds: currentCycleSeconds,
+      bpm: stats.bpm,
+      ear: currentEar,
+      isBlinking,
+      severity: minuteLogs.length > 0 ? liveReport.severity : 'neutral',
+    });
+  }, [
+    stats.totalBlinks,
+    stats.bpm,
+    currentCycleBlinks,
+    currentCycleSeconds,
+    currentEar,
+    isBlinking,
+    minuteLogs.length,
+    liveReport.severity,
+  ]);
+
+  const handleToggleFloating = async () => {
+    await audioFeedback.resumeIfNeeded?.();
+    const wasOpen = floatingWidget.isOpen();
+    const opened = await floatingWidget.toggle(
+      {
+        totalBlinks: stats.totalBlinks,
+        cycleBlinks: currentCycleBlinks,
+        cycleSeconds: currentCycleSeconds,
+        bpm: stats.bpm,
+        ear: currentEar,
+        isBlinking,
+        severity: minuteLogs.length > 0 ? liveReport.severity : 'neutral',
+      },
+      () => {
+        window.focus?.();
+        setCurrentView('studio');
+      }
+    );
+    if (!wasOpen && !opened && !floatingWidget.isOpen()) {
+      // Fallback to video-canvas PiP if widget PiP is completely blocked
+      await togglePipRef.current?.();
+    }
+  };
+
+  // Chromium Auto Picture-in-Picture support when switching tabs / minimizing during monitoring
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return undefined;
+    const activeMonitoring = currentView === 'studio' || currentView === 'simple';
+    if (!activeMonitoring) {
+      try {
+        navigator.mediaSession.setActionHandler('enterpictureinpicture', null);
+      } catch {
+        // unsupported action
+      }
+      return undefined;
+    }
+
+    try {
+      if (typeof MediaMetadata !== 'undefined') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `Mini Blink Counter (${stats.totalBlinks} kedipan)`,
+          artist: "Jason Istioso's Clinic",
+          album: 'Eye Blink Detection System',
+        });
+      }
+      navigator.mediaSession.setActionHandler('enterpictureinpicture', async () => {
+        if (!floatingWidget.isOpen()) {
+          await floatingWidget.open(() => {
+            window.focus?.();
+            setCurrentView('studio');
+          });
+        }
+      });
+    } catch {
+      // enterpictureinpicture requires Chrome 120+
+    }
+
+    return () => {
+      try {
+        navigator.mediaSession.setActionHandler('enterpictureinpicture', null);
+      } catch {
+        // ignore cleanup error
+      }
+    };
+  }, [currentView, stats.totalBlinks]);
+
   return (
     <div
       className={`app-container ${
@@ -482,7 +657,8 @@ export default function App() {
           mirrorCamera={mirrorCamera}
           onToggleMirror={() => setMirrorCamera((p) => !p)}
           inputMode={inputMode}
-          onTogglePip={() => togglePipRef.current?.()}
+          isPipActive={isPipActive}
+          onTogglePip={handleToggleFloating}
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled((p) => !p)}
           onTestSound={() => audioFeedback.playTestSound()}
@@ -891,7 +1067,7 @@ export default function App() {
           showHaarRoi={showHaarRoi}
           onToggleHaarRoi={() => setShowHaarRoi((p) => !p)}
           isPipActive={isPipActive}
-          onTogglePip={() => togglePipRef.current?.()}
+          onTogglePip={handleToggleFloating}
           onReset={handleReset}
           onExportCSV={handleExportCSV}
           onFileUpload={(e) => fileUploadRef.current?.(e)}

@@ -1,0 +1,16 @@
+{
+  "name": "Eye Blink Detection System • Jason Istioso's Clinic",
+  "short_name": "BlinkGuard",
+  "description": "Client-side real-time eye blink detection and Computer Vision Syndrome early reminder.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

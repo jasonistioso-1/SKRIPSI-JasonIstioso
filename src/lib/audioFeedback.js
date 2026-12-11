@@ -7,6 +7,8 @@ class AudioFeedback {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.keepAliveOsc = null;
+    this.keepAliveGain = null;
   }
 
   init() {
@@ -15,6 +17,49 @@ class AudioFeedback {
       if (AudioContext) {
         this.ctx = new AudioContext();
       }
+    }
+  }
+
+  /**
+   * Keep AudioContext gently active at an inaudible gain so Chromium/mobile browsers
+   * do not freeze background timers/workers when the window is minimized or switched away.
+   */
+  startKeepAlive() {
+    try {
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (this.keepAliveOsc) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1, this.ctx.currentTime);
+      gain.gain.setValueAtTime(0.00001, this.ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      this.keepAliveOsc = osc;
+      this.keepAliveGain = gain;
+    } catch {
+      // Ignore autoplay restriction until first user gesture
+    }
+  }
+
+  stopKeepAlive() {
+    try {
+      if (this.keepAliveOsc) {
+        this.keepAliveOsc.stop();
+        this.keepAliveOsc.disconnect();
+        this.keepAliveOsc = null;
+      }
+      if (this.keepAliveGain) {
+        this.keepAliveGain.disconnect();
+        this.keepAliveGain = null;
+      }
+    } catch {
+      // Ignore stop errors
     }
   }
 

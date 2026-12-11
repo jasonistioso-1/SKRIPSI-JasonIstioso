@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Home,
   Camera,
   Crosshair,
   Sliders,
@@ -13,7 +12,6 @@ import {
   RotateCcw,
   Download,
   Eye,
-  Scan,
   Video,
   Upload,
   PictureInPicture2,
@@ -295,44 +293,6 @@ export default function MobileBottomNav({
                         <div className="switch-thumb" />
                       </div>
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={onToggleLandmarks}
-                      className={`sheet-action-card ${showLandmarks ? 'active' : ''}`}
-                    >
-                      <div className="sheet-card-left">
-                        <div className="sheet-icon-pill tint-emerald">
-                          <Eye size={18} />
-                        </div>
-                        <div className="sheet-card-text">
-                          <span className="sheet-card-title">Visualisasi Landmark Mata</span>
-                          <span className="sheet-card-desc">Garis kontur 6-titik dan chord vertikal/horizontal</span>
-                        </div>
-                      </div>
-                      <div className={`sheet-toggle-switch ${showLandmarks ? 'on' : 'off'}`}>
-                        <div className="switch-thumb" />
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={onToggleHaarRoi}
-                      className={`sheet-action-card ${showHaarRoi ? 'active' : ''}`}
-                    >
-                      <div className="sheet-card-left">
-                        <div className="sheet-icon-pill tint-purple">
-                          <Scan size={18} />
-                        </div>
-                        <div className="sheet-card-text">
-                          <span className="sheet-card-title">Haar Cascade ROI Box</span>
-                          <span className="sheet-card-desc">Bounding box deteksi mata (Algoritma Klasik)</span>
-                        </div>
-                      </div>
-                      <div className={`sheet-toggle-switch ${showHaarRoi ? 'on' : 'off'}`}>
-                        <div className="switch-thumb" />
-                      </div>
-                    </button>
                   </div>
                 </div>
               )}
@@ -421,8 +381,8 @@ export default function MobileBottomNav({
                           <PictureInPicture2 size={18} />
                         </div>
                         <div className="sheet-card-text">
-                          <span className="sheet-card-title">Mode Mengambang (PiP Background)</span>
-                          <span className="sheet-card-desc">Deteksi tetap aktif di layar kecil saat membuka tab/aplikasi lain</span>
+                          <span className="sheet-card-title">Mini Counter Mengambang</span>
+                          <span className="sheet-card-desc">Widget hitungan kedipan kecil tetap tampil di atas aplikasi lain saat diminimize</span>
                         </div>
                       </div>
                       <div className={`sheet-toggle-switch ${isPipActive ? 'on' : 'off'}`}>
@@ -484,22 +444,8 @@ export default function MobileBottomNav({
         </div>
       )}
 
-      {/* Modern 5-Item Mobile Bottom Navigation Bar */}
+      {/* Modern Mobile Bottom Navigation Bar */}
       <nav className="mobile-bottom-navbar" aria-label="Mobile Navigation">
-        {/* Item 1: Home */}
-        <button
-          type="button"
-          onClick={() => {
-            closeSheet();
-            onViewChange?.('landing');
-          }}
-          className="mobile-nav-btn"
-          id="m-nav-home"
-        >
-          <Home size={19} />
-          <span className="mobile-nav-label">Home</span>
-        </button>
-
         {/* Item 2: Kamera & Mode */}
         <button
           type="button"
