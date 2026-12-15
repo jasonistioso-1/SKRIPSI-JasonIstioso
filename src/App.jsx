@@ -298,6 +298,8 @@ export default function App() {
     }
 
     audioFeedback.startKeepAlive();
+    const wakeAudio = () => audioFeedback.startKeepAlive();
+    window.addEventListener('pointerdown', wakeAudio, { passive: true });
     if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission().catch(() => {});
     }
@@ -308,6 +310,7 @@ export default function App() {
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => {
+      window.removeEventListener('pointerdown', wakeAudio);
       window.removeEventListener('beforeunload', handleBeforeUnload);
       audioFeedback.stopKeepAlive();
     };

@@ -288,7 +288,7 @@ export default function VideoCanvasFeed({
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        videoRef.current.play().catch(() => {});
         setIsPlaying(true);
       }
     } catch (err) {
