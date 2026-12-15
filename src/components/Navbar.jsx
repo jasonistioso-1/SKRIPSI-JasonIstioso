@@ -19,6 +19,7 @@ import {
   Volume2,
   VolumeX,
   BellRing,
+  HelpCircle,
 } from 'lucide-react';
 import OcularVisionLogo from './ui/OcularVisionLogo';
 
@@ -53,6 +54,7 @@ export default function Navbar({
   soundEnabled = true,
   onToggleSound,
   onTestSound,
+  onOpenGuide,
 }) {
   const [showSettings, setShowSettings] = useState(false);
   const popoverRef = useRef(null);
@@ -136,6 +138,7 @@ export default function Navbar({
               type="button"
               onClick={onStartCalibration}
               disabled={isCalibrating}
+              title="Kalibrasi otomatis 3 detik untuk menyesuaikan Threshold EAR dengan bukaan mata Anda"
               className={`nav-btn-accent ${isCalibrating ? 'calibrating' : ''}`}
             >
               <Crosshair size={13} />
@@ -183,6 +186,9 @@ export default function Navbar({
                     <Plus size={13} />
                   </button>
                 </div>
+                <p className="popover-helper-note">
+                  Bisa dikalibrasi otomatis 3 detik lewat tombol Kalibrasi atau disesuaikan manual untuk bentuk mata Anda.
+                </p>
               </div>
 
               <button
@@ -253,6 +259,18 @@ export default function Navbar({
               </button>
 
               <div className="popover-divider" />
+
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenGuide?.();
+                  setShowSettings(false);
+                }}
+                className="popover-item-btn"
+              >
+                <HelpCircle size={14} />
+                <span>Panduan Penggunaan Studio</span>
+              </button>
 
               <button
                 type="button"

@@ -907,21 +907,11 @@ export default function VideoCanvasFeed({
         />
 
         {isCalibrating && (
-          <div style={{
-            position: 'absolute',
-            padding: '12px 20px',
-            background: 'rgba(9, 9, 11, 0.9)',
-            border: '1px solid #f59e0b',
-            borderRadius: 'var(--radius-md)',
-            color: '#fbbf24',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '0.84rem',
-            fontWeight: 600,
-            zIndex: 30,
-          }}>
-            <span>Kalibrasi: Tatap kamera secara alami ({calibrateCountdown}d)</span>
+          <div className="studio-calibration-overlay">
+            <strong>Kalibrasi EAR Adaptif ({calibrateCountdown}d)</strong>
+            <span>
+              Tatap kamera dengan mata terbuka normal. Sistem mengukur baseline mata Anda agar ambang batas EAR pas untuk bentuk mata dan pencahayaan Anda (dapat diubah kapan saja di Pengaturan).
+            </span>
           </div>
         )}
 

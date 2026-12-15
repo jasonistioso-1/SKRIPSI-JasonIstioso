@@ -6,6 +6,7 @@ import LandingPage from './components/LandingPage';
 import ResultsPage from './components/ResultsPage';
 import UsernameModal from './components/UsernameModal';
 import WelcomeOpening from './components/WelcomeOpening';
+import StudioGuideModal from './components/StudioGuideModal';
 import MobileBottomNav from './components/MobileBottomNav';
 import { BlinkTracker } from './lib/earMath';
 import { audioFeedback } from './lib/audioFeedback';
@@ -57,6 +58,7 @@ export default function App() {
   const [isUsernameModalOpen, setIsUsernameModalOpen] = useState(false);
   const [isEditingUsername, setIsEditingUsername] = useState(false);
   const [isWelcomeOpeningOpen, setIsWelcomeOpeningOpen] = useState(false);
+  const [isStudioGuideOpen, setIsStudioGuideOpen] = useState(false);
 
   // Real-time Telemetry
   const [fps, setFps] = useState(0);
@@ -164,6 +166,7 @@ export default function App() {
     }
     lastTickRef.current = Date.now();
     setCurrentView('studio');
+    setIsStudioGuideOpen(true);
   };
 
   const handleSelectSampleVideo = (videoPath) => {
@@ -232,9 +235,9 @@ export default function App() {
         if (res.success) {
           setThreshold(res.newThreshold);
           setCalibrationToast(
-            `Kalibrasi Selesai! Baseline Mata Terbuka: ${res.baseline} → Auto EAR Threshold: ${res.newThreshold}`
+            `Kalibrasi selesai. Baseline mata terbuka: ${res.baseline}, Threshold EAR disesuaikan ke ${res.newThreshold} (dapat diubah manual di Pengaturan).`
           );
-          setTimeout(() => setCalibrationToast(null), 5000);
+          setTimeout(() => setCalibrationToast(null), 5500);
         } else {
           setCalibrationToast(
             'Wajah tidak terdeteksi saat kalibrasi. Hadapkan wajah langsung ke kamera.'
@@ -665,6 +668,7 @@ export default function App() {
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled((p) => !p)}
           onTestSound={() => audioFeedback.playTestSound()}
+          onOpenGuide={() => setIsStudioGuideOpen(true)}
         />
       )}
 
@@ -1076,8 +1080,18 @@ export default function App() {
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled((p) => !p)}
           onTestSound={() => audioFeedback.playTestSound()}
+          onOpenGuide={() => setIsStudioGuideOpen(true)}
         />
       )}
+
+      {/* Studio Usage & EAR Calibration Guide Modal */}
+      <StudioGuideModal
+        isOpen={isStudioGuideOpen && currentView === 'studio' && !isWelcomeOpeningOpen && !isUsernameModalOpen}
+        onClose={() => setIsStudioGuideOpen(false)}
+        onStartCalibration={startCalibration}
+        threshold={threshold}
+        username={username}
+      />
 
       {/* Username Registration & Editing Modal */}
       <UsernameModal

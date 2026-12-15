@@ -23,6 +23,7 @@ import {
   Volume2,
   VolumeX,
   BellRing,
+  HelpCircle,
 } from 'lucide-react';
 
 export default function MobileBottomNav({
@@ -57,6 +58,7 @@ export default function MobileBottomNav({
   soundEnabled = true,
   onToggleSound,
   onTestSound,
+  onOpenGuide,
 }) {
   const [activeSheet, setActiveSheet] = useState(null); // 'camera' | 'sensitivity' | 'data' | null
 
@@ -240,7 +242,7 @@ export default function MobileBottomNav({
                     </button>
                     <div className="sheet-stepper-display">
                       <span className="sheet-stepper-val">{threshold.toFixed(3)}</span>
-                      <span className="sheet-stepper-sub">Default: 0.220 • Presisi ±0.01</span>
+                      <span className="sheet-stepper-sub">Default 0.220 / bisa dikalibrasi otomatis 3 detik</span>
                     </div>
                     <button
                       type="button"
@@ -325,6 +327,30 @@ export default function MobileBottomNav({
                       <div className="sheet-action-pill emerald">
                         <span>Buka</span>
                         <ChevronRight size={13} />
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeSheet();
+                        onOpenGuide?.();
+                      }}
+                      className="sheet-action-card"
+                    >
+                      <div className="sheet-card-left">
+                        <div className="sheet-icon-pill tint-indigo">
+                          <HelpCircle size={18} />
+                        </div>
+                        <div className="sheet-card-text">
+                          <span className="sheet-card-title">Panduan Penggunaan &amp; Kalibrasi</span>
+                          <span className="sheet-card-desc">
+                            Lihat langkah penggunaan Studio dan penyesuaian EAR
+                          </span>
+                        </div>
+                      </div>
+                      <div className="sheet-action-pill emerald">
+                        <span>Lihat</span>
                       </div>
                     </button>
 
