@@ -7935,18 +7935,19 @@ body {
 
 
 /* ========================================================
-   DEDICATED CLEAN A4 PDF PRINT SHEET
+   A4 PDF PRINT — IDENTICAL TO DISPLAY LETTER & NAMECARD
    ======================================================== */
-.pdf-print-sheet {
-  display: none;
-}
-
 @page {
   size: A4;
   margin: 10mm;
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   html,
   body,
   #root,
@@ -7955,7 +7956,7 @@ body {
   .simple-results-page,
   .res-page {
     background: #ffffff !important;
-    color: #111827 !important;
+    color: #0f172a !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -7965,187 +7966,78 @@ body {
   }
 
   .navbar,
-  .screen-only-results,
+  .doc-toolbar,
+  .paper-edit-btn,
   .mobile-bottom-navbar,
-  .minute-alert-backdrop {
+  .mobile-pdf-sticky-bar,
+  .minute-alert-backdrop,
+  .simple-reset-link {
     display: none !important;
   }
 
-  .pdf-print-sheet {
-    display: block !important;
-    width: 100%;
-    font-family: 'Plus Jakarta Sans', 'Inter', Arial, sans-serif;
-    color: #111827;
-    font-size: 11px;
-    line-height: 1.45;
+  .doc-container {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .pdf-letterhead {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    border-bottom: 2px solid #0f172a;
+  .paper-letter {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    gap: 18px !important;
   }
 
-  .pdf-clinic-name {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #0284c7;
-  }
-
-  .pdf-system-name {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: 16px;
-    color: #0f172a;
-    margin-top: 3px;
-  }
-
-  .pdf-meta-right {
-    text-align: right;
-    font-size: 10px;
-    color: #334155;
-  }
-
-  .pdf-patient-box {
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    background: #f8fafc;
+  .paper-letterhead,
+  .paper-identity-row,
+  .paper-verdict-card,
+  .paper-spectrum-wrap,
+  .paper-kpi-grid,
+  .paper-advice-box,
+  .paper-footer,
+  .paper-table tr {
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 
-  .pdf-patient-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+  .paper-identity-row {
+    grid-template-columns: minmax(0, 1fr) 300px !important;
+    gap: 16px !important;
+    align-items: center !important;
   }
 
-  .pdf-field-label {
-    display: block;
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #64748b;
+  .paper-namecard-wrap {
+    padding: 0 !important;
+    justify-content: flex-end !important;
   }
 
-  .pdf-field-value {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-top: 2px;
+  .paper-namecard-wrap > div {
+    width: 300px !important;
+    max-width: 300px !important;
+    --mm: calc(300px / 91) !important;
   }
 
-  .pdf-kpi-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 14px;
-    break-inside: avoid;
+  .paper-namecard-wrap .bc-btn,
+  .paper-namecard-wrap .bc-flip-shell {
+    transform: none !important;
+    transform-style: flat !important;
+    -webkit-transform-style: flat !important;
   }
 
-  .pdf-kpi-box {
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 9px 10px;
+  .paper-namecard-wrap .bc-face {
+    transform: none !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+    box-shadow: 0 6px 18px rgba(20, 60, 120, 0.16) !important;
   }
 
-  .pdf-kpi-box span {
-    display: block;
-    font-size: 9px;
-    color: #64748b;
+  .paper-namecard-wrap .bc-face:has(.bc-back) {
+    display: none !important;
   }
 
-  .pdf-kpi-box strong {
-    display: block;
-    font-size: 14px;
-    font-weight: 800;
-    color: #0f172a;
-    margin-top: 2px;
-  }
-
-  .pdf-section {
-    margin-bottom: 10px;
-    break-inside: avoid;
-  }
-
-  .pdf-section-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #0f172a;
-    padding-bottom: 4px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  .pdf-summary-heading {
-    font-size: 12px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 3px;
-  }
-
-  .pdf-summary-text {
-    color: #334155;
-    margin-bottom: 6px;
-  }
-
-  .pdf-advice-list {
-    margin: 0;
-    padding-left: 16px;
-    color: #334155;
-  }
-
-  .pdf-advice-list li {
-    margin-bottom: 3px;
-  }
-
-  .pdf-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 10px;
-  }
-
-  .pdf-table th,
-  .pdf-table td {
-    border: 1px solid #cbd5e1;
-    padding: 6px 8px;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  .pdf-table th {
-    background: #f1f5f9;
-    font-weight: 700;
-    color: #0f172a;
-  }
-
-  .pdf-footer {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px solid #cbd5e1;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    font-size: 10px;
-    color: #475569;
-    break-inside: avoid;
-  }
-
-  .pdf-sign-box {
-    text-align: center;
-    min-width: 170px;
-  }
-
-  .pdf-sign-line {
-    height: 36px;
-    border-bottom: 1px solid #64748b;
-    margin-bottom: 4px;
+  .paper-table-wrap {
+    overflow: visible !important;
   }
 }
 
