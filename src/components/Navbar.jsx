@@ -107,7 +107,6 @@ export default function Navbar({
         </div>
         <div className="brand-text">
           <div className="brand-title">Eye Blink Detection System</div>
-          <div className="brand-subtitle">Jason Istioso&apos;s Clinic</div>
         </div>
       </div>
 
