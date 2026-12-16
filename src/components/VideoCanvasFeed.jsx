@@ -455,6 +455,7 @@ export default function VideoCanvasFeed({
           const rois = haarRoiTracker.extractRois(landmarks, w, h);
 
           lastFaceSeenRef.current = Date.now();
+          setFaceStatus((prev) => (prev === 'low_light' ? prev : 'ready'));
           latestDataRef.current = {
             landmarks,
             rois,

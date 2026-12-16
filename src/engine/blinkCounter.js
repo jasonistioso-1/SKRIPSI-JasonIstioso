@@ -12,7 +12,7 @@ export const FRAME_COUNTING_DEFAULTS = {
   minClosedFrames: 2,
   maxClosedFrames: 45, // Mendukung webcam 30-60 FPS serta kedipan alami/lambat hingga ~1.2 detik
   maxBlinkDurationMs: 1200, // >1.2 detik dianggap menunduk/mengetik/memejam lama, bukan kedipan
-  refractoryPeriodMs: 180,
+  refractoryPeriodMs: 120, // Responsif untuk kedipan cepat beruntun namun tetap menolak noise pantulan
   fullClosureFactor: 0.80, // EAR must dip <= 80% of threshold (e.g. <= 0.176 for THR 0.220) to filter squints & confirm full closure
 };
 

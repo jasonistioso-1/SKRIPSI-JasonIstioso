@@ -54,6 +54,8 @@ export default function Navbar({
   soundEnabled = true,
   onToggleSound,
   onTestSound,
+  alertIntervalMinutes = 1,
+  onChangeAlertInterval,
   onOpenGuide,
 }) {
   const [showSettings, setShowSettings] = useState(false);
@@ -211,34 +213,40 @@ export default function Navbar({
                 <span>Mode Mata Sipit (0.190)</span>
               </button>
 
-              {currentView === 'studio' && (
+              {currentView === 'studio' && inputMode === 'webcam' && (
                 <>
                   <div className="popover-divider" />
-                  {inputMode === 'webcam' && (
-                    <button
-                      type="button"
-                      onClick={onToggleMirror}
-                      className={`popover-item-btn ${mirrorCamera ? 'active' : ''}`}
-                    >
-                      <FlipHorizontal size={14} />
-                      <span>Cermin Kamera (Mirror)</span>
-                    </button>
-                  )}
                   <button
                     type="button"
-                    onClick={() => {
-                      onTogglePip?.();
-                      setShowSettings(false);
-                    }}
-                    className={`popover-item-btn ${isPipActive ? 'active' : ''}`}
+                    onClick={onToggleMirror}
+                    className={`popover-item-btn ${mirrorCamera ? 'active' : ''}`}
                   >
-                    <PictureInPicture2 size={14} />
-                    <span>{isPipActive ? 'Tutup Mini Counter' : 'Mini Counter Mengambang'}</span>
+                    <FlipHorizontal size={14} />
+                    <span>Cermin Kamera (Mirror)</span>
                   </button>
                 </>
               )}
 
               <div className="popover-divider" />
+
+              <div className="popover-section">
+                <div className="popover-row-head">
+                  <span className="popover-label">Jeda Peringatan</span>
+                  <span className="popover-fps">{alertIntervalMinutes} Menit</span>
+                </div>
+                <div className="popover-interval-group" role="group" aria-label="Interval Peringatan">
+                  {[1, 2, 5].map((min) => (
+                    <button
+                      key={min}
+                      type="button"
+                      onClick={() => onChangeAlertInterval?.(min)}
+                      className={`popover-interval-btn ${alertIntervalMinutes === min ? 'active' : ''}`}
+                    >
+                      {min}m
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <button
                 type="button"

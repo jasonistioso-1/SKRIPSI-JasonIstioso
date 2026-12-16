@@ -105,6 +105,15 @@ export default function App() {
       return true;
     }
   });
+  const [alertIntervalMinutes, setAlertIntervalMinutes] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('ocular_alert_interval_min'));
+      return [1, 2, 5].includes(saved) ? saved : 1;
+    } catch {
+      return 1;
+    }
+  });
+  const alertIntervalRef = useRef(alertIntervalMinutes);
   const [isPipActive, setIsPipActive] = useState(false);
   const togglePipRef = useRef(null);
   const fileUploadRef = useRef(null);
@@ -137,6 +146,15 @@ export default function App() {
       // ignore storage errors
     }
   }, [soundEnabled]);
+
+  useEffect(() => {
+    alertIntervalRef.current = alertIntervalMinutes;
+    try {
+      localStorage.setItem('ocular_alert_interval_min', String(alertIntervalMinutes));
+    } catch {
+      // ignore storage errors
+    }
+  }, [alertIntervalMinutes]);
 
   // Keep minuteLogsRef synced
   useEffect(() => {
@@ -278,8 +296,8 @@ export default function App() {
         fm.setOptions({
           maxNumFaces: 1,
           refineLandmarks: true,
-          minDetectionConfidence: 0.5,
-          minTrackingConfidence: 0.5,
+          minDetectionConfidence: 0.42,
+          minTrackingConfidence: 0.45,
         });
 
         setFaceMeshInstance(fm);
@@ -430,8 +448,9 @@ export default function App() {
         minuteEarSamplesRef.current = [];
         setCurrentCycleBlinks(0);
 
-        // Trigger alert if blink count < clinical standard (15/min)
-        if (evaluation.alertTriggered) {
+        // Trigger alert if blink count < clinical standard (15/min) and matches user interval
+        const intervalMin = alertIntervalRef.current || 1;
+        if (evaluation.alertTriggered && minuteNum % intervalMin === 0) {
           audioFeedback.playAlertTone();
           sendBackgroundAlertNotification(minuteNum, blinksInMinute, evaluation.severity);
           setMinuteAlert({
@@ -668,6 +687,8 @@ export default function App() {
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled((p) => !p)}
           onTestSound={() => audioFeedback.playTestSound()}
+          alertIntervalMinutes={alertIntervalMinutes}
+          onChangeAlertInterval={setAlertIntervalMinutes}
           onOpenGuide={() => setIsStudioGuideOpen(true)}
         />
       )}
@@ -1080,6 +1101,8 @@ export default function App() {
           soundEnabled={soundEnabled}
           onToggleSound={() => setSoundEnabled((p) => !p)}
           onTestSound={() => audioFeedback.playTestSound()}
+          alertIntervalMinutes={alertIntervalMinutes}
+          onChangeAlertInterval={setAlertIntervalMinutes}
           onOpenGuide={() => setIsStudioGuideOpen(true)}
         />
       )}

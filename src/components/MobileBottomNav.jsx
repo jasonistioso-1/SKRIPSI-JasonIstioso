@@ -58,6 +58,8 @@ export default function MobileBottomNav({
   soundEnabled = true,
   onToggleSound,
   onTestSound,
+  alertIntervalMinutes = 1,
+  onChangeAlertInterval,
   onOpenGuide,
 }) {
   const [activeSheet, setActiveSheet] = useState(null); // 'camera' | 'sensitivity' | 'data' | null
@@ -353,6 +355,31 @@ export default function MobileBottomNav({
                         <span>Lihat</span>
                       </div>
                     </button>
+
+                    {/* Interval Peringatan Selector */}
+                    <div className="sheet-action-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '10px' }}>
+                      <div className="sheet-card-left">
+                        <div className="sheet-icon-pill tint-cyan">
+                          <BellRing size={18} />
+                        </div>
+                        <div className="sheet-card-text">
+                          <span className="sheet-card-title">Jeda Pengingat ({alertIntervalMinutes} Menit)</span>
+                          <span className="sheet-card-desc">Atur frekuensi peringatan agar tidak mengganggu kerja fokus</span>
+                        </div>
+                      </div>
+                      <div className="popover-interval-group">
+                        {[1, 2, 5].map((min) => (
+                          <button
+                            key={min}
+                            type="button"
+                            onClick={() => onChangeAlertInterval?.(min)}
+                            className={`popover-interval-btn ${alertIntervalMinutes === min ? 'active' : ''}`}
+                          >
+                            Setiap {min} Menit
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
                     {/* Audio Mute & Test Controls */}
                     <button

@@ -591,6 +591,18 @@ export default function ResultsPage({
           </div>
         </footer>
       </div>
+
+      {/* Mobile Sticky Quick Export Bar (Visible on phones without scrolling back to top) */}
+      <div className="mobile-pdf-sticky-bar">
+        <button type="button" onClick={onExportCSV} className="res-btn secondary">
+          <Download size={15} />
+          <span>CSV</span>
+        </button>
+        <button type="button" onClick={handlePrintPdf} className="res-btn primary mobile-pdf-main-btn">
+          <FileDown size={16} />
+          <span>Download PDF (A4)</span>
+        </button>
+      </div>
     </div>
   );
 }

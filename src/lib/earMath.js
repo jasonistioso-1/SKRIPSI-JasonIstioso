@@ -162,8 +162,8 @@ export class BlinkTracker {
     if (this.smoothedEar === null) {
       this.smoothedEar = rawEar;
     } else {
-      // Faster response on downward slope (blink drop), smoother on stable open eyes
-      const alpha = rawEar < this.smoothedEar ? 0.65 : 0.35;
+      // Fast downward response + crisp recovery between rapid consecutive blinks
+      const alpha = rawEar < this.smoothedEar ? 0.72 : 0.45;
       this.smoothedEar = this.smoothedEar * (1 - alpha) + rawEar * alpha;
     }
 
