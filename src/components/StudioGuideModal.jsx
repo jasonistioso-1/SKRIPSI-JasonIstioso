@@ -1,5 +1,6 @@
 import React from 'react';
-import { Crosshair, ArrowRight, X, SlidersHorizontal, PictureInPicture2, Camera } from 'lucide-react';
+import { Crosshair, ArrowRight, X, Lock } from 'lucide-react';
+import OcularVisionLogo from './ui/OcularVisionLogo';
 
 export default function StudioGuideModal({
   isOpen,
@@ -23,15 +24,18 @@ export default function StudioGuideModal({
       onClick={onClose}
     >
       <div className="studio-guide-card" onClick={(e) => e.stopPropagation()}>
+        {/* Top Header */}
         <div className="studio-guide-header">
-          <div className="studio-guide-head-text">
-            <span className="studio-guide-kicker">Panduan Penggunaan Studio</span>
-            <h2 id="studio-guide-title" className="studio-guide-title">
-              Selamat datang di Studio, {displayName}
-            </h2>
-            <p className="studio-guide-lead">
-              Sistem memantau frekuensi kedipan mata secara lokal di peramban Anda untuk mendeteksi gejala awal Computer Vision Syndrome.
-            </p>
+          <div className="studio-guide-brand-row">
+            <div className="studio-guide-logo-box">
+              <OcularVisionLogo size={20} color="#38bdf8" />
+            </div>
+            <div className="studio-guide-head-text">
+              <span className="studio-guide-kicker">Panduan Studio</span>
+              <h2 id="studio-guide-title" className="studio-guide-title">
+                Selamat datang, {displayName}
+              </h2>
+            </div>
           </div>
           <button
             type="button"
@@ -43,82 +47,88 @@ export default function StudioGuideModal({
           </button>
         </div>
 
+        <p className="studio-guide-lead">
+          Sistem menghitung frekuensi kedipan mata secara real-time untuk membantu mengenali gejala dini Computer Vision Syndrome saat Anda bekerja di depan layar.
+        </p>
+
+        {/* Featured EAR Calibration Split Panel */}
         <div className="studio-guide-ear-callout">
-          <div className="studio-guide-ear-top">
+          <div className="studio-guide-ear-info">
             <div className="studio-guide-ear-title-wrap">
-              <Crosshair size={16} className="studio-guide-accent-icon" />
-              <strong>Kalibrasi Threshold EAR Pribadi</strong>
+              <Crosshair size={15} className="studio-guide-accent-icon" />
+              <strong>Kalibrasi Ambang Batas EAR</strong>
             </div>
-            <span className="studio-guide-ear-chip">
-              Threshold Saat Ini: {Number(threshold).toFixed(3)}
-            </span>
+            <p className="studio-guide-ear-desc">
+              Bukaan kelopak mata tiap pengguna berbeda. Tekan <strong>Kalibrasi</strong> lalu tatap kamera normal selama 3 detik agar ambang batas mengikuti 78% nilai mata terbuka Anda, atau atur manual lewat menu <strong>Pengaturan</strong>.
+            </p>
+            <div className="studio-guide-preset-row">
+              <span className="studio-guide-preset-tag">Sipit 0.190</span>
+              <span className="studio-guide-preset-tag">Kacamata 0.210</span>
+              <span className="studio-guide-preset-tag">Standar 0.220</span>
+            </div>
           </div>
-          <p className="studio-guide-ear-desc">
-            Bentuk bukaan kelopak mata tiap orang berbeda (termasuk mata sipit atau pengguna kacamata). Anda dapat menekan tombol <strong>Kalibrasi</strong> lalu menatap kamera secara normal selama 3 detik agar ambang batas EAR disesuaikan otomatis (78% dari nilai mata terbuka), atau menyesuaikannya manual di menu <strong>Pengaturan</strong>.
-          </p>
+
+          <div className="studio-guide-ear-readout">
+            <span className="studio-guide-ear-lbl">Threshold Aktif</span>
+            <strong className="studio-guide-ear-val">{Number(threshold).toFixed(3)}</strong>
+            <span className="studio-guide-ear-sub">Otomatis 78% Baseline</span>
+          </div>
         </div>
 
+        {/* Clean 3-Column Horizontal Step Cards */}
         <div className="studio-guide-steps">
           <div className="studio-guide-step-item">
-            <div className="studio-guide-step-num">1</div>
-            <div className="studio-guide-step-body">
-              <div className="studio-guide-step-head">
-                <Camera size={14} />
-                <span>Posisikan Wajah &amp; Pencahayaan</span>
-              </div>
-              <p>
-                Pastikan wajah menghadap kamera dengan cahaya merata hingga label status berubah menjadi Wajah Terdeteksi.
-              </p>
-            </div>
+            <span className="studio-guide-step-idx">01</span>
+            <h3 className="studio-guide-step-title">Posisi &amp; Cahaya</h3>
+            <p className="studio-guide-step-desc">
+              Hadapkan wajah lurus ke kamera dengan cahaya merata hingga label status menampilkan Wajah Terdeteksi.
+            </p>
           </div>
 
           <div className="studio-guide-step-item">
-            <div className="studio-guide-step-num">2</div>
-            <div className="studio-guide-step-body">
-              <div className="studio-guide-step-head">
-                <SlidersHorizontal size={14} />
-                <span>Kalibrasi &amp; Pengaturan Sensitivitas</span>
-              </div>
-              <p>
-                Gunakan Kalibrasi EAR untuk penyesuaian otomatis, atau atur nilai Threshold EAR serta Mode Kacamata / Mata Sipit di menu Pengaturan.
-              </p>
-            </div>
+            <span className="studio-guide-step-idx">02</span>
+            <h3 className="studio-guide-step-title">Kalibrasi &amp; Preset</h3>
+            <p className="studio-guide-step-desc">
+              Jalankan Kalibrasi 3 detik atau sesuaikan nilai Threshold EAR dan profil mata melalui menu Pengaturan.
+            </p>
           </div>
 
           <div className="studio-guide-step-item">
-            <div className="studio-guide-step-num">3</div>
-            <div className="studio-guide-step-body">
-              <div className="studio-guide-step-head">
-                <PictureInPicture2 size={14} />
-                <span>Pemantauan Latar Belakang &amp; Mini Counter</span>
-              </div>
-              <p>
-                Klik Mini Counter pada bar atas agar hitungan kedipan dan sisa siklus 60 detik tetap terlihat mengambang saat membuka aplikasi lain.
-              </p>
-            </div>
+            <span className="studio-guide-step-idx">03</span>
+            <h3 className="studio-guide-step-title">Mini Counter</h3>
+            <p className="studio-guide-step-desc">
+              Aktifkan Mini Counter di bar atas agar hitungan kedipan dan sisa siklus tetap terlihat saat diminimize.
+            </p>
           </div>
         </div>
 
+        {/* Footer */}
         <div className="studio-guide-footer">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onStartCalibration?.();
-            }}
-            className="studio-guide-btn-secondary"
-          >
-            <Crosshair size={14} />
-            <span>Kalibrasi EAR (3 Detik)</span>
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="studio-guide-btn-primary"
-          >
-            <span>Mulai Pemantauan</span>
-            <ArrowRight size={14} />
-          </button>
+          <div className="studio-guide-privacy">
+            <Lock size={12} />
+            <span>Pemrosesan 100% lokal di perangkat Anda</span>
+          </div>
+          <div className="studio-guide-actions">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onStartCalibration?.();
+              }}
+              className="studio-guide-btn-secondary"
+            >
+              <Crosshair size={14} />
+              <span>Kalibrasi EAR (3 Detik)</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="studio-guide-btn-primary"
+            >
+              <span>Mulai Pemantauan</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
         </div>
       </div>
     </div>
